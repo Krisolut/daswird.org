@@ -1,0 +1,27 @@
+/* VISJAR Brand Identity v0.1 · Assistant motion (CSS only animates opacity, transform, stroke-dashoffset) */
+.vj *{transition:opacity .6s ease}
+.vj .tb{transform-box:fill-box;transform-origin:center}
+.vj.noglow .halo{display:none}
+@keyframes vjBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes vjHalo{0%,100%{opacity:.14}50%{opacity:.34}}
+@keyframes vjDraw{0%{stroke-dashoffset:1;opacity:1}45%,80%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes vjDrawIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes vjNode{0%,30%{opacity:0}50%,80%{opacity:1}100%{opacity:0}}
+@keyframes vjSeg{0%,100%{opacity:.3}15%,30%{opacity:1}}
+@keyframes vjPulse{0%{transform:scale(.7);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+@keyframes vjTrace{0%{stroke-dashoffset:1;opacity:.9}60%{stroke-dashoffset:0;opacity:.9}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes vjPop{0%,100%{transform:scale(1)}30%{transform:scale(1.4)}}
+@keyframes vjJit{0%,40%,100%{transform:translate(0,0)}8%{transform:translate(1.6px,0)}16%{transform:translate(-1.6px,.8px)}24%{transform:translate(1.2px,-.8px)}32%{transform:translate(-.8px,0)}}
+@keyframes vjErr{0%{opacity:0}10%,55%{opacity:.95}100%{opacity:0}}
+@keyframes vjIn{from{opacity:0;transform:translate(var(--dx),var(--dy))}to{opacity:1;transform:translate(0,0)}}
+@keyframes vjIgn{0%,60%{transform:scale(0)}80%{transform:scale(1.35)}100%{transform:scale(1)}}
+.s-idle .core{animation:vjBreath 4s ease-in-out infinite}.s-idle .halo{animation:vjHalo 4s ease-in-out infinite}
+.s-thinking .nl{animation:vjDraw 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}.s-thinking .nn{animation:vjNode 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.3s)}.s-thinking .core{animation:vjBreath 2.4s ease-in-out infinite}
+.s-working .seg{animation:vjSeg 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.4s)}
+.s-approval .pulse{animation:vjPulse 2.6s ease-out infinite}.s-approval .halo{animation:vjHalo 2.6s ease-in-out infinite}
+.s-success .trace{animation:vjTrace 1s ease-out both}.s-success .core{animation:vjPop 1s ease-out both}
+.s-error .ring{animation:vjJit 1.3s linear both}.s-error .err{animation:vjErr 1.3s ease-out both}
+.s-startup .seg{animation:vjIn 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.07s)}.s-startup .nl{animation:vjDrawIn .9s ease-out .35s both}.s-startup .core{animation:vjIgn 1.6s ease-out both}
+.vj.rm *{animation:none!important;transition:opacity .2s linear!important}
+.vj.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.vj *{animation:none!important;transition:opacity .2s linear!important}}
