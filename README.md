@@ -1,0 +1,35 @@
+# daswird.org
+
+Statische Landing Page für die Domain **daswird.org**, gehostet über GitHub Pages.
+
+- `index.html` – Seite (ASCII-Wortmarke, Kontakt)
+- `assets/visjar-assistant.{js,css}` – animiertes VISJAR-Logo (Zustand *Thinking*), Brand Identity v0.1
+- `favicon.svg` – VISJAR-Bildmarke (A2)
+- `CNAME` – Custom Domain für GitHub Pages
+- `.nojekyll` – Dateien unverändert ausliefern
+
+Keine Build-Schritte, keine externen Abhängigkeiten, kein Tracking.
+
+## DNS (beim Domain-Anbieter)
+
+Apex `daswird.org`:
+
+| Typ  | Name | Wert |
+|------|------|------|
+| A    | @    | 185.199.108.153 |
+| A    | @    | 185.199.109.153 |
+| A    | @    | 185.199.110.153 |
+| A    | @    | 185.199.111.153 |
+| AAAA | @    | 2606:50c0:8000::153 |
+| AAAA | @    | 2606:50c0:8001::153 |
+| AAAA | @    | 2606:50c0:8002::153 |
+| AAAA | @    | 2606:50c0:8003::153 |
+| CNAME | www | `<github-user>.github.io` |
+
+Danach in den Repo-Einstellungen unter *Pages* „Enforce HTTPS“ aktivieren. Empfohlen: die Domain zusätzlich im GitHub-Account verifizieren (Settings → Pages → Verified domains), damit niemand anderes sie übernehmen kann.
+
+## Lokal ansehen
+
+```
+python -m http.server 8787 --directory .
+```
