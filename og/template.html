@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Source for the Open Graph images (1200x630). Render with a headless browser, e.g.:
+     chrome --headless --hide-scrollbars --window-size=1200,630 --screenshot=og-home.png "file:///.../og/template.html?v=home"
+     Variants: ?v=home, ?v=en, ?v=de -->
+<html><head><meta charset="utf-8"><title>OG</title>
+<style>
+  html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0E0C12;color:#F2EEFF;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+  .bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 78% 40%,rgba(124,58,237,.22),transparent 65%),radial-gradient(ellipse 50% 60% at 10% 110%,rgba(255,79,163,.10),transparent 60%)}
+  .frame{position:absolute;inset:28px;border:1px solid #2A2433;border-radius:28px}
+  .mono{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace}
+  .foot{position:absolute;left:72px;right:72px;bottom:58px;display:flex;justify-content:space-between;font-size:22px;color:#A79FC0}
+  .foot b{color:#FF4FA3;font-weight:600}
+  .grad{background:linear-gradient(135deg,#B44CF0 0%,#C13BEF 30%,#FF4FA3 70%,#FF9AD0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* home */
+  .home{display:none;position:absolute;inset:0}
+  .home .art{position:absolute;left:0;right:0;top:78px;text-align:center}
+  .home pre{display:inline-block;text-align:left;margin:0;font-weight:700;font-size:16px;line-height:1.12}
+  .home .lock{position:absolute;left:0;right:0;top:300px;display:flex;justify-content:center;align-items:center;gap:30px}
+  .home .lock img{width:150px;height:150px;filter:drop-shadow(0 0 18px rgba(193,59,239,.45))}
+  .home .lock .wm{width:330px}
+  /* explainer */
+  .ex{display:none;position:absolute;inset:0}
+  .ex .eyebrow{position:absolute;left:72px;top:92px;font-size:22px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#FF4FA3}
+  .ex h1{position:absolute;left:72px;top:150px;width:640px;margin:0;font-size:84px;line-height:1.02;letter-spacing:-.02em;font-weight:700}
+  .ex .q{position:absolute;left:72px;top:356px;width:600px;line-height:1.35;font-size:30px;color:#E4DEF2}
+  .ex img{position:absolute;right:86px;top:120px;width:330px;height:330px;filter:drop-shadow(0 0 26px rgba(193,59,239,.5))}
+  .ex .wm{position:absolute;right:136px;top:470px;width:230px}
+</style></head><body>
+<div class="bg"></div><div class="frame"></div>
+<div class="home" id="home">
+  <div class="art"><pre class="mono grad"> ____                             __      __      __                   __
+/\  _`\                          /\ \  __/\ \    /\_\                 /\ \
+\ \ \/\ \      __         ____   \ \ \/\ \ \ \   \/\ \     _ __       \_\ \           ___     _ __      __
+ \ \ \ \ \   /'__`\      /',__\   \ \ \ \ \ \ \   \ \ \   /\`'__\    /'_` \          / __`\  /\`'__\  /'_ `\
+  \ \ \_\ \ /\ \L\.\_   /\__, `\   \ \ \_/ \_\ \   \ \ \  \ \ \/    /\ \L\ \   __   /\ \L\ \ \ \ \/  /\ \L\ \
+   \ \____/ \ \__/.\_\  \/\____/    \ `\___x___/    \ \_\  \ \_\    \ \___,_\ /\_\  \ \____/  \ \_\  \ \____ \
+    \/___/   \/__/\/_/   \/___/      '\/__//__/      \/_/   \/_/     \/__,_ / \/_/   \/___/    \/_/   \/___L\ \
+                                                                                                        /\____/
+                                                                                                        \_/__/</pre></div>
+  <div class="lock"><img src="mark-a1.svg" alt=""><svg class="wm" xmlns="http://www.w3.org/2000/svg" viewBox="-3 0 230 40"><defs><clipPath id="c" clipPathUnits="userSpaceOnUse"><rect x="-10" y="0" width="250" height="40"/></clipPath></defs><g clip-path="url(#c)" fill="none" stroke="#F2EEFF" stroke-width="5" stroke-linejoin="miter"><path d="M0 -4 L16 44 L32 -4 M46.5 -4 V44 M92 2.5 H72 Q64.5 2.5 64.5 9.75 V12 Q64.5 19.5 72 19.5 H82 Q89.5 19.5 89.5 27.5 V30 Q89.5 37.5 82 37.5 H62 M132.5 -4 V28 Q132.5 37.5 123 37.5 H117 Q109.5 37.5 109.5 30 V25 M147 44 L163 -4 L179 44 M195.5 44 V2.5 H213 Q220.5 2.5 220.5 10 V14 Q220.5 21.5 213 21.5 H195.5 M208 21.5 L222 44"/></g><circle cx="163" cy="29" r="3.5" fill="#FF4FA3"/></svg></div>
+  <div class="foot mono"><span>github.com/VISJAR-Labs</span><span><b>●</b> local-first · modular · open</span></div>
+</div>
+<div class="ex" id="ex">
+  <div class="eyebrow mono" id="eb"></div>
+  <h1 id="h"></h1>
+  <div class="q" id="q"></div>
+  <img src="mark-a1.svg" alt=""><svg class="wm" xmlns="http://www.w3.org/2000/svg" viewBox="-3 0 230 40"><defs><clipPath id="c" clipPathUnits="userSpaceOnUse"><rect x="-10" y="0" width="250" height="40"/></clipPath></defs><g clip-path="url(#c)" fill="none" stroke="#F2EEFF" stroke-width="5" stroke-linejoin="miter"><path d="M0 -4 L16 44 L32 -4 M46.5 -4 V44 M92 2.5 H72 Q64.5 2.5 64.5 9.75 V12 Q64.5 19.5 72 19.5 H82 Q89.5 19.5 89.5 27.5 V30 Q89.5 37.5 82 37.5 H62 M132.5 -4 V28 Q132.5 37.5 123 37.5 H117 Q109.5 37.5 109.5 30 V25 M147 44 L163 -4 L179 44 M195.5 44 V2.5 H213 Q220.5 2.5 220.5 10 V14 Q220.5 21.5 213 21.5 H195.5 M208 21.5 L222 44"/></g><circle cx="163" cy="29" r="3.5" fill="#FF4FA3"/></svg>
+  <div class="foot mono"><span id="u"></span><span><b>●</b> local-first · modular · open</span></div>
+</div>
+<script>
+  var v=(location.search.match(/v=(\w+)/)||[])[1]||'home';
+  var T={en:{eb:'What is VISJAR?',h:'An assistant that <span class="grad">thinks along.</span>',q:'Your tasks, knowledge and projects – under your control.',u:'daswird.org/what-is-visjar'},
+         de:{eb:'Was ist VISJAR?',h:'Ein Assistent, der <span class="grad">mitdenkt.</span>',q:'Aufgaben, Wissen und Projekte – unter deiner Kontrolle.',u:'daswird.org/de/was-ist-visjar'}};
+  if(v==='home'){document.getElementById('home').style.display='block';}
+  else{var t=T[v];document.getElementById('ex').style.display='block';
+    document.getElementById('eb').textContent=t.eb;document.getElementById('h').innerHTML=t.h;
+    document.getElementById('q').textContent=t.q;document.getElementById('u').textContent=t.u;}
+</script>
+</body></html>
