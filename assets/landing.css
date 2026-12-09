@@ -1,16 +1,21 @@
 /* DasWird.org · landing page
- * Monochrome retro terminal. One colour family (VISJAR text/ink tokens); the only
- * colour on the page is the VISJAR mark itself. No gradients, glows or soft fades:
+ * Custom developer terminal with a VISJAR colour scheme: near-white text, muted
+ * labels, two accents taken from the mark (violet #B76CF5, pink #E65AB5) used as
+ * syntax highlighting. No glows, glass, background gradients or soft fades:
  * motion is stepped (clip-path / visibility), like a terminal drawing characters.
+ * The one gradient on the page is the occasional colour sweep through the ASCII.
  *
  * Boot sequence runs only when <html class="boot"> is set by the inline head
  * script (JS on, motion allowed, first visit in this browser session).
  * Without that class every element renders in its final state. */
 :root {
   --bg: #0E0C12;
-  --pane: #121016;
+  --pane: #141019;          /* terminal: subtle violet tint */
+  --pane-line: #3A2C4F;     /* terminal border: violet-tinted */
   --line: #2A2433;
   --line-strong: #3A3245;
+  --violet: #B76CF5;        /* accent 1: user, comments, thinking */
+  --pink: #E65AB5;          /* accent 2: host, cursor, working, links */
   --fg: #F2EEFF;
   --fg-2: #E4DEF2;
   --dim: #A79FC0;
@@ -18,7 +23,7 @@
   --stagger: 40ms;
 }
 * { box-sizing: border-box; }
-::selection { background: var(--fg); color: var(--bg); }
+::selection { background: var(--violet); color: var(--bg); }
 html, body { margin: 0; background: var(--bg); color: var(--fg); }
 body {
   min-height: 100vh; min-height: 100dvh;
@@ -30,14 +35,14 @@ body {
 main { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; overflow-wrap: anywhere; }
-a:hover { background: var(--fg); color: var(--bg); text-decoration: none; }
-a:focus-visible { outline: 1px dashed var(--fg); outline-offset: 3px; text-decoration: none; }
+a:hover { background: var(--pink); color: var(--bg); text-decoration: none; }
+a:focus-visible { outline: 1px dashed var(--pink); outline-offset: 3px; text-decoration: none; }
 
 /* language switch: plain text, current language inverted */
 .lang { position: absolute; top: 16px; right: 16px; display: flex; gap: 1ch; font-size: 13px; line-height: 1; }
 .lang a, .lang span { padding: 5px 6px; color: var(--dim); text-decoration: none; }
 .lang span[aria-current] { background: var(--fg); color: var(--bg); }
-.lang a:hover { background: var(--fg); color: var(--bg); }
+.lang a:hover { background: var(--pink); color: var(--bg); }
 
 /* ---------- ASCII wordmark ---------- */
 pre { margin: 0; font-family: var(--mono); white-space: pre; }
@@ -58,33 +63,39 @@ pre { margin: 0; font-family: var(--mono); white-space: pre; }
 .status { font-size: 13px; color: var(--dim); letter-spacing: .04em; min-height: 1.4em; }
 .status::before {
   content: ""; display: inline-block; width: .55em; height: .55em; margin-right: 1ch; vertical-align: .05em;
-  background: var(--fg);
+  background: var(--dim);
   animation: blink 1.2s steps(2, jump-none) infinite;
 }
+.status[data-state="thinking"]::before { background: var(--violet); }
+.status[data-state="working"]::before, .status[data-state="startup"]::before { background: var(--pink); }
 
 /* ---------- terminal ---------- */
 .term {
   width: 100%; max-width: 560px;
-  border: 1px solid var(--line-strong); background: var(--pane);
+  border: 1px solid var(--pane-line); background: var(--pane);
   padding: 14px 18px 16px; font-size: 14px; line-height: 1.75; color: var(--fg-2);
 }
 .term .ln { margin: 0; white-space: pre-wrap; }
+/* prompt syntax: user@host:path$ */
 .ps { color: var(--dim); }
-.ps b { color: var(--fg); font-weight: 400; }
+.ps .u { color: var(--violet); }
+.ps .h { color: var(--pink); }
+.ps .pa { color: var(--fg); }
 .group { margin: 6px 0 10px; }
-.group h2 { all: unset; display: block; color: var(--fg); font-size: 14px; font-weight: 700; letter-spacing: .06em; }
-.group h2::before { content: "# "; color: var(--dim); font-weight: 400; }
+.group h2 { all: unset; display: block; color: var(--violet); font-size: 14px; font-weight: 700; letter-spacing: .06em; }
+.group h2::before { content: "# "; font-weight: 400; }
 .row { display: grid; grid-template-columns: 7ch 1fr; gap: 1ch; padding-left: 2ch; }
 .row span { color: var(--dim); }
 
 /* block cursor: hard, digital blink */
-.cursor { display: inline-block; width: .62em; height: 1.15em; vertical-align: -.22em; background: var(--fg); }
+.cursor { display: inline-block; width: .62em; height: 1.15em; vertical-align: -.22em; background: var(--pink); }
 .cursor.idle { animation: blink 1.06s steps(2, jump-none) infinite; }
 .cursor.cmd-cursor { display: none; }
 @keyframes blink { 0% { opacity: 1; } 100% { opacity: 0; } }
 
-.more { font-size: 14px; }
-.more span { display: inline-block; }
+.more { font-size: 14px; color: var(--violet); text-decoration-color: var(--pane-line); }
+.more span { display: inline-block; color: var(--pink); }
+.more:hover span { color: var(--bg); }
 
 @media (max-width: 480px) {
   .term { font-size: 13px; padding: 12px 14px 14px; }
@@ -110,7 +121,19 @@ pre { margin: 0; font-family: var(--mono); white-space: pre; }
 @keyframes failsafe { to { visibility: visible; } }
 .boot.run:not(.done) .cursor.cmd-cursor { display: inline-block; }
 
+/* ---------- occasional colour sweep through the ASCII (landing.js adds .sweep every 8–12 s) ---------- */
+.ascii.sweep .l {
+  clip-path: none;
+  color: transparent;
+  background: linear-gradient(100deg, var(--fg) 0 26%, var(--violet) 38%, var(--violet) 46%, var(--pink) 54%, var(--pink) 62%, var(--fg) 74% 100%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  animation: sweep 1300ms steps(26, end) both;
+  animation-delay: calc(var(--i) * 28ms);
+}
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .status::before, .cursor.idle { animation: none; }
   .boot .ascii .l { animation: none; clip-path: none; }
+  .ascii.sweep .l { animation: none; color: var(--fg); background: none; }
 }
