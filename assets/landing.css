@@ -1,41 +1,48 @@
-/* DasWird.org · landing page (VISJAR Brand Identity v0.1 tokens) */
+/* DasWird.org · landing page
+ * Monochrome retro terminal. One colour family (VISJAR text/ink tokens); the only
+ * colour on the page is the VISJAR mark itself. No gradients, glows or soft fades:
+ * motion is stepped (clip-path / visibility), like a terminal drawing characters.
+ *
+ * Boot sequence runs only when <html class="boot"> is set by the inline head
+ * script (JS on, motion allowed, first visit in this browser session).
+ * Without that class every element renders in its final state. */
 :root {
-  --bg: #0E0C12; --surface: #17141D; --border: #2A2433; --border-strong: #3A3245;
-  --text: #F2EEFF; --text-2: #E4DEF2; --muted: #A79FC0;
-  --pink: #FF4FA3;
-  --grad: linear-gradient(135deg, #7C3AED 0%, #C13BEF 55%, #FF4FA3 100%);
-  /* lighter variant from palette colours, for thin glyph strokes on dark */
-  --grad-light: linear-gradient(135deg, #B44CF0 0%, #C13BEF 30%, #FF4FA3 70%, #FF9AD0 100%);
+  --bg: #0E0C12;
+  --pane: #121016;
+  --line: #2A2433;
+  --line-strong: #3A3245;
+  --fg: #F2EEFF;
+  --fg-2: #E4DEF2;
+  --dim: #A79FC0;
   --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --stagger: 40ms;
 }
 * { box-sizing: border-box; }
-::selection { background: rgba(255, 79, 163, .35); color: #fff; }
-html, body { margin: 0; background: var(--bg); color: var(--text); }
+::selection { background: var(--fg); color: var(--bg); }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
 body {
   min-height: 100vh; min-height: 100dvh;
   display: grid; place-items: center;
-  padding: 56px 16px 40px;
+  padding: 64px 16px 48px;
   font-family: var(--mono);
-  background:
-    radial-gradient(ellipse 60% 45% at 50% 45%, rgba(124, 58, 237, .14), transparent 70%),
-    var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
-main { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+main { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; overflow-wrap: anywhere; }
+a:hover { background: var(--fg); color: var(--bg); text-decoration: none; }
+a:focus-visible { outline: 1px dashed var(--fg); outline-offset: 3px; text-decoration: none; }
 
-/* language switch */
-.lang { position: absolute; top: 16px; right: 16px; display: flex; gap: 2px; font-size: 13px; padding: 3px; border: 1px solid var(--border); border-radius: 12px; background: rgba(23, 20, 29, .7); }
-.lang a, .lang span { padding: 5px 10px; border-radius: 9px; border: 0; color: var(--muted); }
-.lang span[aria-current] { color: var(--text); background: var(--border-strong); }
-.lang a:hover, .lang a:focus-visible { color: var(--pink); }
+/* language switch: plain text, current language inverted */
+.lang { position: absolute; top: 16px; right: 16px; display: flex; gap: 1ch; font-size: 13px; line-height: 1; }
+.lang a, .lang span { padding: 5px 6px; color: var(--dim); text-decoration: none; }
+.lang span[aria-current] { background: var(--fg); color: var(--bg); }
+.lang a:hover { background: var(--fg); color: var(--bg); }
 
-/* ASCII wordmark */
+/* ---------- ASCII wordmark ---------- */
 pre { margin: 0; font-family: var(--mono); white-space: pre; }
-.ascii {
-  font-weight: 700; line-height: 1.15;
-  background: var(--grad-light); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 10px rgba(193, 59, 239, .35));
-}
+.ascii { color: var(--fg); line-height: 1.15; }
+.ascii .l { display: block; min-height: 1.15em; }
 .ascii.wide { font-size: clamp(6px, 1.3vw, 12px); }
 .ascii.narrow { display: none; font-size: min(1.85vw, 9px); }
 @media (max-width: 600px) {
@@ -43,45 +50,67 @@ pre { margin: 0; font-family: var(--mono); white-space: pre; }
   .ascii.narrow { display: block; }
 }
 
+/* ---------- mark + status ---------- */
 .brand { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .vj-host { width: clamp(104px, 20vw, 150px); aspect-ratio: 1; }
 .vj-host svg { width: 100%; height: 100%; display: block; }
 .wordmark { width: clamp(150px, 30vw, 210px); height: auto; display: block; }
-.status { font-size: 13px; color: var(--muted); letter-spacing: .04em; min-height: 1.4em; }
+.status { font-size: 13px; color: var(--dim); letter-spacing: .04em; min-height: 1.4em; }
 .status::before {
-  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-  background: var(--pink); margin-right: 8px; vertical-align: 1px;
-  animation: blink 2.4s ease-in-out infinite;
+  content: ""; display: inline-block; width: .55em; height: .55em; margin-right: 1ch; vertical-align: .05em;
+  background: var(--fg);
+  animation: blink 1.2s steps(2, jump-none) infinite;
 }
-@keyframes blink { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
 
+/* ---------- terminal ---------- */
 .term {
   width: 100%; max-width: 560px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px 18px; font-size: 14px; line-height: 1.75;
+  border: 1px solid var(--line-strong); background: var(--pane);
+  padding: 14px 18px 16px; font-size: 14px; line-height: 1.75; color: var(--fg-2);
 }
-.term .bar { display: flex; gap: 6px; margin-bottom: 10px; }
-.term .bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
-.term .bar i:first-child { background: var(--grad); }
-.prompt { color: var(--muted); }
-.prompt b { font-weight: 400; background: var(--grad-light); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.term .ln { margin: 0; white-space: pre-wrap; }
+.ps { color: var(--dim); }
+.ps b { color: var(--fg); font-weight: 400; }
 .group { margin: 6px 0 10px; }
-.group h2 { all: unset; display: block; color: var(--pink); font-size: 14px; font-weight: 600; letter-spacing: .06em; }
-.group h2::before { content: "# "; color: var(--muted); font-weight: 400; }
+.group h2 { all: unset; display: block; color: var(--fg); font-size: 14px; font-weight: 700; letter-spacing: .06em; }
+.group h2::before { content: "# "; color: var(--dim); font-weight: 400; }
 .row { display: grid; grid-template-columns: 7ch 1fr; gap: 1ch; padding-left: 2ch; }
-.row span { color: var(--muted); }
-a { color: var(--text); text-decoration: none; border-bottom: 1px dashed var(--border-strong); overflow-wrap: anywhere; }
-a:hover, a:focus-visible { color: var(--pink); border-bottom-color: var(--pink); outline: none; }
-.cursor { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--pink); animation: blink 1.2s steps(1) infinite; }
+.row span { color: var(--dim); }
 
-.more { font-size: 14px; color: var(--text); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px 18px; background: rgba(23, 20, 29, .6); transition: border-color .3s, color .3s; }
-.more span { color: var(--pink); display: inline-block; transition: transform .3s; }
-.more:hover, .more:focus-visible { color: var(--text); border-color: var(--pink); }
-.more:hover span, .more:focus-visible span { transform: translateX(3px); }
+/* block cursor: hard, digital blink */
+.cursor { display: inline-block; width: .62em; height: 1.15em; vertical-align: -.22em; background: var(--fg); }
+.cursor.idle { animation: blink 1.06s steps(2, jump-none) infinite; }
+.cursor.cmd-cursor { display: none; }
+@keyframes blink { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.more { font-size: 14px; }
+.more span { display: inline-block; }
 
 @media (max-width: 480px) {
-  .term { font-size: 13px; padding: 14px; }
+  .term { font-size: 13px; padding: 12px 14px 14px; }
   .row { grid-template-columns: 1fr; gap: 0; }
   .row + .row { margin-top: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { .status::before, .cursor { animation: none; } }
+
+/* ---------- boot sequence (first visit per session) ---------- */
+/* ASCII: each line is drawn left to right in hard steps, one line after another */
+.boot .ascii .l {
+  clip-path: inset(0 100% 0 0);
+  animation: draw 160ms steps(10, end) forwards;
+  animation-delay: calc(80ms + var(--i) * var(--stagger));
+}
+@keyframes draw { to { clip-path: inset(0 0 0 0); } }
+
+/* terminal: the command, its output and the final prompt stay hidden until
+ * landing.js types and prints them. Failsafe: if the script never starts
+ * (html.run is never set), everything appears after 4 s. */
+.boot .cmd, .boot .term .p, .boot .more { visibility: hidden; animation: failsafe 0s 4s forwards; }
+.boot.run .cmd, .boot.run .term .p, .boot.run .more { animation: none; }
+.boot.run .cmd, .boot .term .p.on, .boot .more.on { visibility: visible; }
+@keyframes failsafe { to { visibility: visible; } }
+.boot.run:not(.done) .cursor.cmd-cursor { display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .status::before, .cursor.idle { animation: none; }
+  .boot .ascii .l { animation: none; clip-path: none; }
+}
