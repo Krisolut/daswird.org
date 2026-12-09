@@ -26,7 +26,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="apple-touch-icon.png" type="image/png" sizes="500x500">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>try{if(!sessionStorage.getItem('dw-boot')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('boot');sessionStorage.setItem('dw-boot','1')}}catch(e){}</script>
+<script>try{var r=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('intro');if(!sessionStorage.getItem('dw-boot')){r.classList.add('boot');sessionStorage.setItem('dw-boot','1')}}}catch(e){}</script>
 <link rel="stylesheet" href="assets/visjar-assistant.css">
 <link rel="stylesheet" href="assets/landing.css">
 </head>

@@ -48,6 +48,16 @@ a:focus-visible { outline: 1px dashed var(--pink); outline-offset: 3px; text-dec
 pre { margin: 0; font-family: var(--mono); white-space: pre; }
 .ascii { color: var(--fg); line-height: 1.15; }
 .ascii .l { display: block; min-height: 1.15em; }
+/* The ASCII is always painted through a background-clipped gradient whose
+ * visible third is plain near-white. The colour sweep only moves that gradient,
+ * so the text never switches rendering mode (no white-to-grey jump). */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .ascii .l {
+    color: transparent;
+    background: linear-gradient(100deg, var(--fg) 0 34%, var(--violet) 42%, var(--violet) 47%, var(--pink) 53%, var(--pink) 58%, var(--fg) 66% 100%) 100% 0 / 300% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text;
+  }
+}
 .ascii.wide { font-size: clamp(6px, 1.3vw, 12px); }
 .ascii.narrow { display: none; font-size: min(1.85vw, 9px); }
 @media (max-width: 600px) {
@@ -61,13 +71,15 @@ pre { margin: 0; font-family: var(--mono); white-space: pre; }
 .vj-host svg { width: 100%; height: 100%; display: block; }
 .wordmark { width: clamp(150px, 30vw, 210px); height: auto; display: block; }
 .status { font-size: 13px; color: var(--dim); letter-spacing: .04em; min-height: 1.4em; }
-.status::before {
-  content: ""; display: inline-block; width: .55em; height: .55em; margin-right: 1ch; vertical-align: .05em;
-  background: var(--dim);
-  animation: blink 1.2s steps(2, jump-none) infinite;
-}
-.status[data-state="thinking"]::before { background: var(--violet); }
-.status[data-state="working"]::before, .status[data-state="startup"]::before { background: var(--pink); }
+.status[data-state="thinking"] { color: var(--violet); }
+.status[data-state="working"], .status[data-state="startup"] { color: var(--pink); }
+
+/* mark: two stacked instances (thinking / working) cross-faded by landing.js,
+ * so state changes never cut a running keyframe animation mid-way */
+.vj-host { position: relative; }
+.vj-host .layer { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms cubic-bezier(.45, 0, .55, 1); }
+.vj-host .layer.on { opacity: 1; }
+.vj-host .layer.rest svg * { animation-play-state: paused !important; }
 
 /* ---------- terminal ---------- */
 .term {
@@ -103,14 +115,16 @@ pre { margin: 0; font-family: var(--mono); white-space: pre; }
   .row + .row { margin-top: 4px; }
 }
 
-/* ---------- boot sequence (first visit per session) ---------- */
-/* ASCII: each line is drawn left to right in hard steps, one line after another */
-.boot .ascii .l {
+/* ---------- ASCII intro (every page load; html.intro set by the head script) ---------- */
+/* each line is written in from the left, top to bottom, 40 ms apart */
+.intro .ascii .l {
   clip-path: inset(0 100% 0 0);
-  animation: draw 160ms steps(10, end) forwards;
-  animation-delay: calc(80ms + var(--i) * var(--stagger));
+  animation: draw 300ms cubic-bezier(.25, .6, .3, 1) forwards;
+  animation-delay: calc(60ms + var(--i) * var(--stagger));
 }
 @keyframes draw { to { clip-path: inset(0 0 0 0); } }
+
+/* ---------- boot sequence (first visit per session) ---------- */
 
 /* terminal: the command, its output and the final prompt stay hidden until
  * landing.js types and prints them. Failsafe: if the script never starts
@@ -123,17 +137,13 @@ pre { margin: 0; font-family: var(--mono); white-space: pre; }
 
 /* ---------- occasional colour sweep through the ASCII (landing.js adds .sweep every 8–12 s) ---------- */
 .ascii.sweep .l {
-  clip-path: none;
-  color: transparent;
-  background: linear-gradient(100deg, var(--fg) 0 26%, var(--violet) 38%, var(--violet) 46%, var(--pink) 54%, var(--pink) 62%, var(--fg) 74% 100%) 100% 0 / 300% 100% no-repeat;
-  -webkit-background-clip: text; background-clip: text;
-  animation: sweep 1300ms steps(26, end) both;
-  animation-delay: calc(var(--i) * 28ms);
+  animation: sweep 1900ms cubic-bezier(.45, 0, .55, 1) both;
+  animation-delay: calc(var(--i) * 30ms);
 }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .status::before, .cursor.idle { animation: none; }
-  .boot .ascii .l { animation: none; clip-path: none; }
-  .ascii.sweep .l { animation: none; color: var(--fg); background: none; }
+  .cursor.idle { animation: none; }
+  .intro .ascii .l, .ascii.sweep .l { animation: none; clip-path: none; }
+  .vj-host .layer { transition-duration: 200ms; }
 }
