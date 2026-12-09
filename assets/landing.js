@@ -1,14 +1,33 @@
 /* DasWird.org · landing page
- * 1. Boot sequence (only when <html class="boot">, i.e. first visit per session,
- *    JS on, motion allowed): type the command, then print the output line by line.
- * 2. VISJAR mark: startup on boot, then thinking 3 s / working 5 s, repeating.
- * 3. ASCII colour sweep every 8–12 s (skipped with reduced motion or a hidden tab).
+ * 1. ASCII intro on every load (html.intro, set by the head script): lines are
+ *    written in top to bottom via CSS; the class is removed once they are done.
+ * 2. Terminal boot (html.boot, first visit per session only): type the command,
+ *    then print the output line by line.
+ * 3. VISJAR mark: startup on boot, then thinking 3 s / working 5 s, repeating.
+ *    Two stacked instances (one per state) are cross-faded, so a state change
+ *    never cuts a running keyframe animation mid-way.
+ * 4. ASCII colour sweep every 8–12 s (skipped with reduced motion or a hidden tab).
  * Content is complete in the HTML; this script only re-plays it. */
 (function () {
   var root = document.documentElement;
   var boot = root.classList.contains('boot');
+  var mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* ---------- terminal ---------- */
+  function visibleArt() {
+    return Array.prototype.filter.call(document.querySelectorAll('.ascii'), function (el) {
+      return el.offsetParent !== null;
+    })[0];
+  }
+
+  /* ---------- 1. ASCII intro ---------- */
+  var art = visibleArt();
+  var artLines = art ? art.querySelectorAll('.l').length : 0;
+  var introEnd = 60 + Math.max(artLines - 1, 0) * 40 + 300;   // matches landing.css
+  if (root.classList.contains('intro')) {
+    setTimeout(function () { root.classList.remove('intro'); }, introEnd + 50);
+  }
+
+  /* ---------- 2. terminal ---------- */
   function terminal() {
     var cmd = document.querySelector('.term .cmd');
     var cur = document.querySelector('.term .cmd-cursor');
@@ -19,15 +38,8 @@
     cmd.textContent = '';
     root.classList.add('run');
 
-    var finish = function () {
-      cmd.textContent = text;
-      root.classList.remove('boot', 'run', 'done');
-    };
     try {
-      var shown = Array.prototype.filter.call(document.querySelectorAll('.ascii'), function (el) { return el.offsetParent !== null; })[0];
-      var asciiLines = shown ? shown.querySelectorAll('.l').length : 0;
-      var start = Math.min(80 + asciiLines * 40 + 200, 900);   // after the ASCII is drawn
-      var t = start;
+      var t = Math.min(introEnd + 150, 1100);                  // after the ASCII is written
       var at = function (ms, fn) { setTimeout(fn, ms); };
 
       cur.classList.add('idle');                                // waiting at the prompt
@@ -44,60 +56,77 @@
         t += 45;
         at(t, function () { el.classList.add('on'); });
       });
-      // sequence over: drop the boot classes so the page sits in its plain final
-      // state (and later effects such as the ASCII sweep cannot re-trigger boot CSS)
+      // sequence over: drop the boot classes; the page now sits in its plain final state
       at(t + 60, function () { root.classList.remove('boot', 'run', 'done'); });
-    } catch (e) { finish(); }
+    } catch (e) {
+      cmd.textContent = text;
+      root.classList.remove('boot', 'run', 'done');
+    }
   }
 
-  /* ---------- VISJAR mark ---------- */
+  /* ---------- 3. VISJAR mark ---------- */
   function mark() {
     var host = document.getElementById('vj');
-    if (!window.VisjarAssistant || !host) return;
+    var VA = window.VisjarAssistant;
+    if (!VA || !host) return;
     var status = document.querySelector('.status');
-    var label = function (s) { return status ? status.getAttribute('data-' + s) : null; };
-    var CYCLE = [['thinking', 3000], ['working', 5000]];
-    var step = 0, timer = null, ctl;
-
-    function next() {
-      var c = CYCLE[step % CYCLE.length];
-      step++;
-      ctl.set(c[0]);
-      timer = setTimeout(next, c[1]);
+    function setStatus(state) {
+      var t = status && status.getAttribute('data-' + state);
+      if (t) { status.textContent = t; status.setAttribute('data-state', state); }
     }
 
-    ctl = window.VisjarAssistant.mount(host, {
-      size: 150, initial: boot ? 'idle' : 'thinking', glow: false, prefix: 'vjt',
-      onChange: function (state, info) {
-        var t = label(state);
-        if (status && t) { status.textContent = t; status.setAttribute('data-state', state); }
-        if (info && info.after === 'startup' && !timer) next();
-      }
-    });
-    if (boot) ctl.trigger('startup');
-    else {
-      if (status) { status.textContent = label('thinking'); status.setAttribute('data-state', 'thinking'); }
-      timer = setTimeout(next, 3000); step = 1;
+    function layer(cls) {
+      var el = document.createElement('div');
+      el.className = 'layer ' + cls;
+      host.appendChild(el);
+      return el;
     }
+    // A runs startup and then rests in "thinking"; B runs "working" only
+    var A = layer('on'), B = layer('rest');
+    var a = VA.mount(A, { size: 150, initial: boot ? 'idle' : 'thinking', glow: false, prefix: 'vja',
+      onChange: function (s, info) { if (info && info.after === 'startup') { a.set('thinking'); cycle(); } } });
+    VA.mount(B, { size: 150, initial: 'working', glow: false, prefix: 'vjb' });
+
+    function show(on, off, state) {
+      on.classList.remove('rest');
+      on.classList.add('on');
+      off.classList.remove('on');
+      setStatus(state);
+      // pause the hidden instance once it has faded out
+      setTimeout(function () { if (!off.classList.contains('on')) off.classList.add('rest'); }, 750);
+    }
+    var started = false;
+    function cycle() {
+      if (started) return;
+      started = true;
+      var thinking = true;
+      setStatus('thinking');
+      (function loop() {
+        setTimeout(function () {
+          thinking = !thinking;
+          if (thinking) show(A, B, 'thinking'); else show(B, A, 'working');
+          loop();
+        }, thinking ? 3000 : 5000);
+      })();
+    }
+
+    if (boot) { setStatus('startup'); a.trigger('startup'); }
+    else cycle();
   }
 
-  /* ---------- ASCII colour sweep ---------- */
+  /* ---------- 4. ASCII colour sweep ---------- */
   function sweep() {
-    var mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    var arts = document.querySelectorAll('.ascii');
-    if (!arts.length) return;
     function schedule() { setTimeout(run, 8000 + Math.random() * 4000); }
     function run() {
-      if (document.hidden || (mq && mq.matches)) return schedule();
-      var art = Array.prototype.filter.call(arts, function (el) { return el.offsetParent !== null; })[0];
-      if (!art) return schedule();
-      var lines = art.querySelectorAll('.l');
+      var el = visibleArt();
+      if (document.hidden || (mq && mq.matches) || !el || root.classList.contains('intro')) return schedule();
+      var lines = el.querySelectorAll('.l');
       var lastLine = lines[lines.length - 1];
-      art.classList.add('sweep');
+      el.classList.add('sweep');
       lastLine.addEventListener('animationend', function end(e) {
         if (e.animationName !== 'sweep') return;
         lastLine.removeEventListener('animationend', end);
-        art.classList.remove('sweep');
+        el.classList.remove('sweep');
         schedule();
       });
     }
