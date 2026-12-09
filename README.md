@@ -24,7 +24,7 @@ Apex `daswird.org`:
 | AAAA | @    | 2606:50c0:8001::153 |
 | AAAA | @    | 2606:50c0:8002::153 |
 | AAAA | @    | 2606:50c0:8003::153 |
-| CNAME | www | `<github-user>.github.io` |
+| CNAME | www | `krisolut.github.io` |
 
 Danach in den Repo-Einstellungen unter *Pages* „Enforce HTTPS“ aktivieren. Empfohlen: die Domain zusätzlich im GitHub-Account verifizieren (Settings → Pages → Verified domains), damit niemand anderes sie übernehmen kann.
 
@@ -33,3 +33,7 @@ Danach in den Repo-Einstellungen unter *Pages* „Enforce HTTPS“ aktivieren. E
 ```
 python -m http.server 8787 --directory .
 ```
+
+### Hinweis Cloudflare
+
+Die Domain liegt bei Cloudflare. Die GitHub-Records zunächst auf **DNS only** (graue Wolke) stellen, bis GitHub das Zertifikat ausgestellt hat und „Enforce HTTPS“ aktiv ist. Bleibt der Proxy an, SSL/TLS-Modus auf **Full (strict)** setzen. MX-/TXT-Records für die Mail-Adressen nicht anfassen.
