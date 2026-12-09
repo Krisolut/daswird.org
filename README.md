@@ -2,7 +2,8 @@
 
 Statische Landing Page für die Domain **daswird.org**, gehostet über GitHub Pages.
 
-- `index.html` – Seite (ASCII-Wortmarke, Kontakt)
+- `index.html` – Startseite (ASCII, Logo, Kontakt)
+- `what-is-visjar/index.html` – Erklärseite „What is VISJAR?“ (Inhalt nach „VISJAR – Einfach erklärt“, Modul-Orbit)
 - `assets/visjar-assistant.{js,css}` – animiertes VISJAR-Logo (Zustand *Thinking*), Brand Identity v0.1
 - `favicon.svg` – VISJAR-Bildmarke (A2)
 - `apple-touch-icon.png` – Homescreen-Icon / PNG-Fallback (GitHub-Avatar 500 px)
