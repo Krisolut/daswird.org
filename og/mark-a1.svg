@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="VISJAR">
+<title>VISJAR</title>
+<defs>
+<linearGradient id="vj-g" x1="16" y1="12" x2="104" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7C3AED"></stop><stop offset="0.55" stop-color="#C13BEF"></stop><stop offset="1" stop-color="#FF4FA3"></stop></linearGradient>
+<radialGradient id="vj-c"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.45" stop-color="#FF9AD0"></stop><stop offset="1" stop-color="#FF4FA3"></stop></radialGradient>
+<mask id="vj-m" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><circle cx="37.48" cy="47" r="4.75" fill="#000"/><circle cx="60" cy="86" r="4.75" fill="#000"/><circle cx="82.52" cy="47" r="4.75" fill="#000"/><circle cx="60" cy="60" r="9.5" fill="#000"/></mask>
+</defs>
+<g>
+<g mask="url(#vj-m)" fill="none" stroke="url(#vj-g)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 12 L101.57 36 L101.57 84 L60 108 L18.43 84 L18.43 36 Z" stroke-width="5.5" stroke-dasharray="30 18" stroke-dashoffset="-9"/>
+<path d="M37.48 47 L18.43 36 M82.52 47 L101.57 36 M60 86 L60 108" stroke-width="2" stroke-opacity="0.5"/>
+<path d="M37.48 47 L60 60 L82.52 47 M60 60 L60 86" stroke-width="2" stroke-opacity="0.75"/>
+<path d="M37.48 47 L60 86 L82.52 47" stroke-width="5.5"/>
+</g>
+<g fill="url(#vj-g)"><circle cx="60" cy="12" r="2.25"/><circle cx="101.57" cy="36" r="2.25"/><circle cx="101.57" cy="84" r="2.25"/><circle cx="60" cy="108" r="2.25"/><circle cx="18.43" cy="84" r="2.25"/><circle cx="18.43" cy="36" r="2.25"/></g>
+<g fill="none" stroke="url(#vj-g)" stroke-width="2.75"><circle cx="37.48" cy="47" r="4.75"/><circle cx="60" cy="86" r="4.75"/><circle cx="82.52" cy="47" r="4.75"/></g>
+<circle cx="60" cy="60" r="6.5" fill="url(#vj-c)"/>
+</g>
+</svg>
