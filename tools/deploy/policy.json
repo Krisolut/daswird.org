@@ -2,7 +2,6 @@
  "version": 1,
  "doc": "Binding deployment policy (positive list). Only paths in 'deploy' are delivered to the production site. Every tracked path must be classified: deploy (exact list), repo_only (patterns) or forbidden. A new file is not published until it is added to 'deploy' here (reviewed change). See tools/deploy/README.md.",
  "deploy": [
-  ".nojekyll",
   "CNAME",
   "apple-touch-icon.png",
   "assets/archive/v1/apple-touch-icon.png",
@@ -73,6 +72,7 @@
   "what-is-visjar/versions/index.html"
  ],
  "repo_only": [
+  ".nojekyll",
   "tools/**",
   "README.md",
   ".gitignore",
