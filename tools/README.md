@@ -61,6 +61,13 @@ Run from anywhere; paths are resolved relative to this folder.
   `VDQA_PLAYWRIGHT=<dir>` and `PLAYWRIGHT_BROWSERS_PATH=<dir>/browsers`. `--touch` = touch input + mobile flag.
   This is Playwright's WebKit port on Windows (not Apple's iOS Safari): it covers WebKit's Web Animations and
   rendering code, but not iOS-specific behaviour. It does not replace the manual iPhone check.
+- `qa/qa.mjs` – **central QA runner** over the versioned matrix (`qa/matrix/`): profiles `targeted`,
+  `regression`, `release`, `post-release`; starts and stops its own local server, writes `summary.json` and
+  `summary.md`, uses meaningful exit codes, treats a missing required browser as an unmet gate. See
+  `qa/README.md` (commands, defect-to-test mapping, gaps). `qa/selftest.mjs` and `qa/selftest_archive.py`
+  validate the QA tools with known-good and known-bad controls.
+- `deploy/` – deployment allowlist (`policy.json`), artifact builder, public release boundary check,
+  tracked-path guard and an inactive Pages workflow draft. See `deploy/README.md`.
 - Design lint (impeccable; its config lives in the local, untracked `.impeccable/` folder, which is not published) excludes the archived v1 pages and assets on
   purpose: they are historical records and must keep their original look. The technical checks above
   still cover them.

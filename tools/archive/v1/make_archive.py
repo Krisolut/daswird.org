@@ -76,6 +76,23 @@ def archive_page(s, lang):
     return s
 
 
+def asset_matches(adir, name, src):
+    """Byte-exact integrity check that is independent of the checkout's line-ending conversion.
+
+    The working file is hashed the way git would store it (`git hash-object --path`, i.e. through
+    git's own clean filter: CRLF->LF only for text files when core.autocrlf=true) and compared with
+    the blob id of the baseline. Binary files are never converted, so they stay strictly byte-exact,
+    and any real content change (also in a text file) changes the hash. No manual normalization.
+    """
+    full = os.path.join(adir, name)
+    if not os.path.isfile(full):
+        return False
+    rel = os.path.relpath(full, ROOT).replace(os.sep, "/")
+    want = subprocess.run(["git", "-C", ROOT, "rev-parse", "%s:%s" % (COMMIT, src)], capture_output=True, check=True, text=True).stdout.strip()
+    got = subprocess.run(["git", "-C", ROOT, "hash-object", "--path", rel, full], capture_output=True, check=True, text=True).stdout.strip()
+    return got == want
+
+
 def main():
     en, de = git("what-is-visjar/index.html"), git("de/was-ist-visjar/index.html")
 
@@ -91,7 +108,7 @@ def main():
 
     adir = os.path.join(ROOT, "assets", "archive", "v1")
     if "--verify" in sys.argv:                                 # historical integrity check, writes nothing
-        bad = [n for src, n in ASSETS.items() if not os.path.exists(os.path.join(adir, n)) or open(os.path.join(adir, n), "rb").read() != git(src, binary=True)]
+        bad = [n for src, n in ASSETS.items() if not asset_matches(adir, n, src)]
         for lang, html, path in (("en", en, "what-is-visjar/v1/index.html"), ("de", de, "de/was-ist-visjar/v1/index.html")):
             full = os.path.join(ROOT, path)
             if not os.path.exists(full) or open(full, encoding="utf-8").read().replace("\r\n", "\n") != archive_page(html, lang):

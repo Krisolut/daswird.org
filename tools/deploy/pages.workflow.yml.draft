@@ -1,0 +1,38 @@
+# INACTIVE DRAFT - not under .github/workflows/, therefore never executed by GitHub.
+# Purpose: publish only the checked deployment artifact to GitHub Pages.
+# Activation (needs separate approval): switch Settings > Pages > Source to "GitHub Actions", copy this
+# file to .github/workflows/pages.yml and replace every <PIN-SHA> by the verified commit SHA of the action.
+name: pages
+on:
+  workflow_dispatch: {}            # manual only; no push trigger until a release process is agreed
+permissions:
+  contents: read                   # least privilege; pages/id-token are granted only to the deploy job
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<PIN-SHA>        # actions/checkout, verify tag and SHA
+        with:
+          persist-credentials: false
+      - name: Guard tracked paths
+        run: python3 -I -X utf8 tools/deploy/guard_tracked.py --rev HEAD
+      - name: Build artifact from the committed revision
+        run: python3 -I -X utf8 tools/deploy/build_artifact.py --rev HEAD --out "$RUNNER_TEMP/site"
+      - name: Public release boundary check
+        run: python3 -I -X utf8 tools/deploy/check_boundary.py "$RUNNER_TEMP/site" --rev HEAD --manifest "$RUNNER_TEMP/manifest.json"
+      - uses: actions/upload-pages-artifact@<PIN-SHA>   # verify tag and SHA
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@<PIN-SHA>            # verify tag and SHA

@@ -1,0 +1,1 @@
+(async()=>{await new Promise(r=>setTimeout(r,2500)); return {title:document.title,lang:document.documentElement.lang,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,imgsBroken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)}})()

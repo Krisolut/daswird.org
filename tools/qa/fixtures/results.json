@@ -1,0 +1,542 @@
+{
+ "note": "Real results of passing runs (V2.0.1 candidate) used as positive controls; mutations in selftest.mjs are the negative controls.",
+ "good": {
+  "collision": [
+   {
+    "n": "en-390",
+    "p": "/",
+    "result": {
+     "lang": "en",
+     "w": 390,
+     "parity": {
+      "ux": 8,
+      "chips": 3,
+      "briefs": 3,
+      "phases": 4,
+      "sections": 8,
+      "links": 7
+     },
+     "scene": {
+      "conflicts": {},
+      "baseline": 161.1,
+      "maxStep": 33.8,
+      "finalsOk": true,
+      "layout": {
+       "sceneDriftPx": 0.1,
+       "layoutShift": {
+        "entries": 18,
+        "sum": 0.0822,
+        "withoutRecentInput": 18,
+        "sumWithoutRecentInput": 0.0822,
+        "max": 0.0046
+       }
+      }
+     },
+     "collide": {
+      "frames": 4777,
+      "collisions": 0,
+      "hits": {}
+     },
+     "scenarioFails": [],
+     "scenarioDetail": null,
+     "overflow": 0
+    }
+   },
+   {
+    "n": "en-1440",
+    "p": "/",
+    "result": {
+     "lang": "en",
+     "w": 1440,
+     "parity": {
+      "ux": 8,
+      "chips": 3,
+      "briefs": 3,
+      "phases": 4,
+      "sections": 8,
+      "links": 7
+     },
+     "scene": {
+      "conflicts": {},
+      "baseline": 42.1,
+      "maxStep": 43.4,
+      "finalsOk": true,
+      "layout": {
+       "sceneDriftPx": 0,
+       "layoutShift": {
+        "entries": 0,
+        "sum": 0,
+        "withoutRecentInput": 0,
+        "sumWithoutRecentInput": 0,
+        "max": 0
+       }
+      }
+     },
+     "collide": {
+      "frames": 4872,
+      "collisions": 0,
+      "hits": {}
+     },
+     "scenarioFails": [],
+     "scenarioDetail": null,
+     "overflow": 0
+    }
+   }
+  ],
+  "geometry": [
+   {
+    "n": "geom-en-390-direct-sc1",
+    "p": "/",
+    "result": {
+     "frames": 565,
+     "checked": 351,
+     "bad": 0,
+     "maxSpread": 0,
+     "first": [],
+     "snap": "0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 -22.5,-13.0,1.00/1.00 0.0,26.0,1.00/1.00 22.5,-13.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0",
+     "path": "direct",
+     "scenario": 0,
+     "mode": "done",
+     "current": 0,
+     "pressed": 0
+    }
+   },
+   {
+    "n": "geom-en-390-index-sc1",
+    "p": "/",
+    "result": {
+     "frames": 552,
+     "checked": 354,
+     "bad": 0,
+     "maxSpread": 0,
+     "first": [],
+     "snap": "0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 -22.5,-13.0,1.00/1.00 0.0,26.0,1.00/1.00 22.5,-13.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0",
+     "path": "index",
+     "scenario": 0,
+     "mode": "done",
+     "current": 0,
+     "pressed": 0
+    }
+   },
+   {
+    "n": "geom-en-390-rapid-sc1",
+    "p": "/",
+    "result": {
+     "frames": 654,
+     "checked": 378,
+     "bad": 0,
+     "maxSpread": 0,
+     "first": [],
+     "snap": "0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 -22.5,-13.0,1.00/1.00 0.0,26.0,1.00/1.00 22.5,-13.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0",
+     "path": "rapid",
+     "scenario": 0,
+     "mode": "done",
+     "current": 0,
+     "pressed": 0
+    }
+   }
+  ],
+  "flow": [
+   {
+    "n": "desk-en-1440",
+    "p": "/de/",
+    "result": {
+     "legT": false,
+     "logT": false,
+     "runRow": "2",
+     "decRow": "3",
+     "scnDisplay": "flex",
+     "order": "0"
+    }
+   },
+   {
+    "n": "flow-en-390-sc3-ok",
+    "p": "/",
+    "result": {
+     "sc": 2,
+     "ok": 1,
+     "lang": "en",
+     "w": 390,
+     "h": 844,
+     "err": [],
+     "chipWidthsEqual": true,
+     "chipMinH": 44,
+     "forcedScroll": false,
+     "figMoved": false,
+     "logVisibleCollapsed": 1,
+     "awaitSeen": true,
+     "decisionGap": 16,
+     "decisionBeforeRun": true,
+     "decisionInView": true,
+     "runPrimary": false,
+     "legToggleAtAwait": true,
+     "legendOpenAwait": "true:true:11",
+     "afterGlyph": "\" ▾\" / \"\"",
+     "btnH": [
+      44,
+      44
+     ],
+     "names": [
+      "Approve (simulated)",
+      "Reject (simulated)",
+      "decision required · the flow waits for you"
+     ],
+     "focusAfter": "run",
+     "final": "done",
+     "lastEvent": "t+7.6sidentity · complete VISJAR mark",
+     "decisionBackBelow": true,
+     "runPrimaryAfter": true,
+     "logToggleVisible": true,
+     "logExpanded": "true:6",
+     "logCollapsedAgain": 1,
+     "legToggleVisible": false,
+     "overflow": 0
+    }
+   },
+   {
+    "n": "flow-en-768-sc1-ok",
+    "p": "/",
+    "result": {
+     "sc": 0,
+     "ok": 1,
+     "lang": "en",
+     "w": 768,
+     "h": 1024,
+     "err": [],
+     "chipWidthsEqual": true,
+     "chipMinH": 44,
+     "forcedScroll": false,
+     "figMoved": false,
+     "logVisibleCollapsed": 1,
+     "awaitSeen": false,
+     "final": "done",
+     "lastEvent": "t+7.1sidentity · complete VISJAR mark",
+     "decisionBackBelow": true,
+     "runPrimaryAfter": true,
+     "logToggleVisible": true,
+     "logExpanded": "true:6",
+     "logCollapsedAgain": 1,
+     "legToggleVisible": false,
+     "overflow": 0
+    }
+   }
+  ],
+  "index": [
+   {
+    "n": "bug-en-375",
+    "p": "/",
+    "result": {
+     "lang": "en",
+     "w": 375,
+     "areas": [
+      {
+       "n": 1,
+       "visible": false,
+       "expanded": "true"
+      },
+      {
+       "n": 2,
+       "visible": true,
+       "expanded": "true",
+       "scenario": 0,
+       "name": "1 Summarize notes",
+       "expectName": "Summarize notes",
+       "simTop": 24,
+       "focus": "scn:1 Summarize notes",
+       "mode": "running"
+      },
+      {
+       "n": 3,
+       "visible": true,
+       "expanded": "true",
+       "scenario": 1,
+       "name": "2 Current sources",
+       "expectName": "Current sources",
+       "simTop": 24,
+       "focus": "scn:2 Current sources",
+       "mode": "running"
+      },
+      {
+       "n": 4,
+       "visible": true,
+       "expanded": "true",
+       "scenario": 2,
+       "name": "3 Move appointment",
+       "expectName": "Move appointment",
+       "simTop": 24,
+       "focus": "scn:3 Move appointment",
+       "mode": "running"
+      },
+      {
+       "n": 5,
+       "visible": false,
+       "expanded": "true"
+      },
+      {
+       "n": 6,
+       "visible": false,
+       "expanded": "true"
+      },
+      {
+       "n": 7,
+       "visible": false,
+       "expanded": "true"
+      },
+      {
+       "n": 8,
+       "visible": false,
+       "expanded": "true"
+      }
+     ],
+     "switch": "45/45",
+     "errors": [],
+     "intro": "Explore three interactive examples of how VISJAR could work.",
+     "introBelowGap": 14,
+     "motionVisible": true,
+     "overflow": 0
+    }
+   }
+  ],
+  "index-reduced": [
+   {
+    "n": "bug-en-390",
+    "p": "/",
+    "result": {
+     "lang": "en",
+     "w": 390,
+     "areas": [
+      {
+       "n": 1,
+       "visible": false,
+       "expanded": "true"
+      },
+      {
+       "n": 2,
+       "visible": true,
+       "expanded": "true",
+       "scenario": 0,
+       "name": "1 Summarize notes",
+       "expectName": "Summarize notes",
+       "simTop": 24,
+       "focus": "scn:1 Summarize notes",
+       "mode": "done"
+      },
+      {
+       "n": 3,
+       "visible": true,
+       "expanded": "true",
+       "scenario": 1,
+       "name": "2 Current sources",
+       "expectName": "Current sources",
+       "simTop": 24,
+       "focus": "scn:2 Current sources",
+       "mode": "await"
+      },
+      {
+       "n": 4,
+       "visible": true,
+       "expanded": "true",
+       "scenario": 2,
+       "name": "3 Move appointment",
+       "expectName": "Move appointment",
+       "simTop": 24,
+       "focus": "scn:3 Move appointment",
+       "mode": "await"
+      },
+      {
+       "n": 5,
+       "visible": false,
+       "expanded": "true"
+      },
+      {
+       "n": 6,
+       "visible": false,
+       "expanded": "true"
+      },
+      {
+       "n": 7,
+       "visible": false,
+       "expanded": "true"
+      },
+      {
+       "n": 8,
+       "visible": false,
+       "expanded": "true"
+      }
+     ],
+     "switch": "45/45",
+     "errors": [],
+     "intro": "Explore three interactive examples of how VISJAR could work.",
+     "introBelowGap": 14,
+     "motionVisible": false,
+     "overflow": 0
+    }
+   }
+  ],
+  "toggle": [
+   {
+    "n": "toggle-en-390",
+    "p": "/",
+    "result": {
+     "lang": "en",
+     "rm": false,
+     "hidden": false,
+     "name": "Pause animation",
+     "paused": true,
+     "ls": "1",
+     "resumedRunning": false,
+     "lsAfter": null,
+     "pr4": "Open Source as a Goal",
+     "overflow": 0
+    }
+   },
+   {
+    "n": "reg-en-390",
+    "p": "/",
+    "result": {
+     "lang": "en",
+     "w": 390,
+     "scene": {
+      "conf": {},
+      "finalsOk": true,
+      "base": 131.2,
+      "max": 15.3,
+      "drift": 0.1
+     },
+     "scenarioFails": [],
+     "overflow": 0
+    }
+   }
+  ],
+  "toggle-reduced": [
+   {
+    "n": "toggle-en-390",
+    "p": "/",
+    "result": {
+     "lang": "en",
+     "rm": true,
+     "hidden": true,
+     "name": "Pause animation",
+     "pr4": "Open Source as a Goal",
+     "overflow": 0
+    }
+   }
+  ],
+  "pages": [
+   {
+    "n": "page:/",
+    "p": "/",
+    "result": {
+     "title": "DasWird.org",
+     "lang": "en",
+     "overflow": 0,
+     "imgsBroken": []
+    }
+   }
+  ],
+  "reduced-motion": []
+ },
+ "knownDefective": {
+  "geometry": [
+   {
+    "n": "geom-en-390-direct-sc1",
+    "p": "/",
+    "result": {
+     "frames": 570,
+     "checked": 356,
+     "bad": 356,
+     "maxSpread": 30,
+     "first": [
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      },
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      },
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      }
+     ],
+     "snap": "0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 15.0,26.0,1.00/0.40 -15.0,26.0,1.00/0.40 0.0,0.0,1.00/1.00 0.0,0.0,1.00/1.00 -22.5,-13.0,1.00/1.00 0.0,26.0,1.00/1.00 22.5,-13.0,1.00/1.00 0.0,0.0,1.00/1.00 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0",
+     "path": "direct",
+     "scenario": 0,
+     "mode": "done",
+     "current": 0,
+     "pressed": 0
+    }
+   },
+   {
+    "n": "geom-en-390-direct-sc2",
+    "p": "/",
+    "result": {
+     "frames": 382,
+     "checked": 254,
+     "bad": 254,
+     "maxSpread": 30,
+     "first": [
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      },
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      },
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      }
+     ],
+     "snap": "15.0,-26.0,1.00/0.40 0.0,0.0,1.00/1.00 15.0,26.0,1.00/0.40 -15.0,26.0,1.00/0.40 -30.0,0.0,1.00/0.40 -15.0,-26.0,1.00/0.40 -38.1,-22.0,1.00/1.00 0.0,44.0,1.00/0.40 38.1,-22.0,1.00/1.00 0.0,0.0,1.30/1.00 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 0.0 0.0 0.0 1.0",
+     "path": "direct",
+     "scenario": 1,
+     "mode": "await",
+     "current": 1,
+     "pressed": 1
+    }
+   },
+   {
+    "n": "geom-en-390-direct-sc3",
+    "p": "/",
+    "result": {
+     "frames": 417,
+     "checked": 289,
+     "bad": 289,
+     "maxSpread": 30,
+     "first": [
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      },
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      },
+      {
+       "seg": "30.0,0.0,30.0,30.0,30.0,30.0",
+       "logoLines": 1,
+       "mode": "running"
+      }
+     ],
+     "snap": "15.0,-26.0,1.00/1.00 0.0,0.0,1.00/1.00 15.0,26.0,1.00/0.40 -15.0,26.0,1.00/0.40 -30.0,0.0,1.00/0.40 -15.0,-26.0,1.00/0.40 -38.1,-22.0,1.00/1.00 0.0,44.0,1.00/0.40 38.1,-22.0,1.00/1.00 0.0,0.0,1.30/1.00 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 1.0 0.0 1.0 0.0 1.0 0.0 0.0 1.0",
+     "path": "direct",
+     "scenario": 2,
+     "mode": "await",
+     "current": 2,
+     "pressed": 2
+    }
+   }
+  ]
+ }
+}
