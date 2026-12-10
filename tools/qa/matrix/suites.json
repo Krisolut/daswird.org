@@ -1,0 +1,2128 @@
+{
+ "version": 1,
+ "note": "Versioned QA matrix. Rows are expanded with the template in exprs/<id>.js ({{param}} placeholders). Paths only; the runner adds the base URL.",
+ "exprs_dir": "exprs",
+ "areas": {
+  "figure": {
+   "files": [
+    "assets/explainer.figure.js"
+   ],
+   "suites": [
+    "collision",
+    "geometry",
+    "flow",
+    "flow-reduced",
+    "index-mapping",
+    "index-mapping-reduced",
+    "pause-toggle",
+    "reduced-motion"
+   ]
+  },
+  "page-script": {
+   "files": [
+    "assets/explainer.js"
+   ],
+   "suites": [
+    "collision",
+    "geometry",
+    "flow",
+    "flow-reduced",
+    "index-mapping",
+    "index-mapping-reduced",
+    "pause-toggle",
+    "pause-toggle-reduced",
+    "reduced-motion"
+   ]
+  },
+  "styles": {
+   "files": [
+    "assets/explainer.css"
+   ],
+   "suites": [
+    "collision",
+    "flow",
+    "flow-reduced",
+    "index-mapping",
+    "index-mapping-reduced",
+    "pause-toggle",
+    "pause-toggle-reduced",
+    "reduced-motion",
+    "pages"
+   ]
+  },
+  "explainer-content": {
+   "files": [
+    "tools/explainer.*.json",
+    "tools/explainer*.template.html",
+    "tools/build_explainer.py",
+    "tools/static_figures.py",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html",
+    "what-is-visjar/versions/**",
+    "de/was-ist-visjar/versionen/**"
+   ],
+   "suites": [
+    "collision",
+    "geometry",
+    "flow",
+    "flow-reduced",
+    "index-mapping",
+    "index-mapping-reduced",
+    "pause-toggle",
+    "pause-toggle-reduced",
+    "reduced-motion",
+    "pages"
+   ]
+  },
+  "landing": {
+   "files": [
+    "index.html",
+    "de/index.html",
+    "assets/landing.*",
+    "assets/visjar-assistant.*",
+    "og/**",
+    "favicon.svg",
+    "apple-touch-icon.png",
+    "tools/build_landing.py"
+   ],
+   "suites": [
+    "pages"
+   ]
+  },
+  "archive": {
+   "files": [
+    "assets/archive/**",
+    "what-is-visjar/v1/**",
+    "de/was-ist-visjar/v1/**",
+    "tools/archive/**"
+   ],
+   "suites": [
+    "pages"
+   ]
+  },
+  "qa-tools": {
+   "files": [
+    "tools/qa/**"
+   ],
+   "suites": [
+    "geometry",
+    "collision"
+   ],
+   "selftest": true
+  },
+  "deploy-tools": {
+   "files": [
+    "tools/deploy/**",
+    ".gitignore",
+    ".github/**"
+   ],
+   "suites": [],
+   "selftest": true
+  },
+  "docs-only": {
+   "files": [
+    "README.md",
+    "tools/README.md",
+    "CNAME",
+    ".nojekyll",
+    "LICENSE*"
+   ],
+   "suites": []
+  }
+ },
+ "suites": [
+  {
+   "id": "collision",
+   "title": "Label/node/line collisions, scene state, scenarios, overflow, DE/EN parity (6 widths x 2 languages)",
+   "covers": [
+    "label collisions",
+    "label timing on rapid changes (WEB-BUG-003, screen level)",
+    "horizontal overflow",
+    "scene jump on scenario change",
+    "state machine: approval/reject/rapid switching"
+   ],
+   "timing": true,
+   "evaluator": "collision",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html",
+    "tools/qa/collide.js",
+    "tools/qa/scene.js",
+    "tools/qa/scenarios.js"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true
+    },
+    {
+     "browser": "firefox",
+     "required": true
+    },
+    {
+     "browser": "webkit",
+     "required": true,
+     "select": {
+      "w": [
+       390,
+       768,
+       1440
+      ]
+     },
+     "note": "WebKit subset as run for V2.0.1 (about 215 s per job); full 12 when explainer.figure.js changed",
+     "full_on": [
+      "assets/explainer.figure.js"
+     ]
+    }
+   ],
+   "expr": "collision",
+   "scripts": [
+    "scene",
+    "collide",
+    "scenarios"
+   ],
+   "rows": [
+    {
+     "n": "en-375",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 812
+    },
+    {
+     "n": "en-390",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "en-768",
+     "p": "/what-is-visjar/?qa",
+     "w": 768,
+     "h": 1024
+    },
+    {
+     "n": "en-815",
+     "p": "/what-is-visjar/?qa",
+     "w": 815,
+     "h": 900
+    },
+    {
+     "n": "en-1024",
+     "p": "/what-is-visjar/?qa",
+     "w": 1024,
+     "h": 768
+    },
+    {
+     "n": "en-1440",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900
+    },
+    {
+     "n": "de-375",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 812
+    },
+    {
+     "n": "de-390",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "de-768",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 768,
+     "h": 1024
+    },
+    {
+     "n": "de-815",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 815,
+     "h": 900
+    },
+    {
+     "n": "de-1024",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1024,
+     "h": 768
+    },
+    {
+     "n": "de-1440",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900
+    }
+   ]
+  },
+  {
+   "id": "geometry",
+   "title": "Per-frame positive invariant (labels only with geometry at target), module links at the approval gate, entry-path equivalence (direct = index)",
+   "covers": [
+    "WEB-BUG-003 cause 2 (WebKit commitStyles writes the pre-animation value)",
+    "WEB-BUG-003 cause 1 (rapid scenario changes)",
+    "interrupted transitions",
+    "wrong module activation"
+   ],
+   "timing": false,
+   "evaluator": "geometry",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html",
+    "tools/qa/geom.js"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true
+    },
+    {
+     "browser": "firefox",
+     "required": true
+    },
+    {
+     "browser": "webkit",
+     "required": true
+    },
+    {
+     "browser": "webkit",
+     "required": true,
+     "flags": [
+      "touch"
+     ],
+     "select": {
+      "path": [
+       "direct",
+       "index"
+      ]
+     }
+    }
+   ],
+   "expr": "geom",
+   "scripts": [
+    "geom"
+   ],
+   "rows": [
+    {
+     "n": "geom-en-390-direct-sc1",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "direct",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-en-390-direct-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "direct",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-390-direct-sc3",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "direct",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-en-390-index-sc1",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "index",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-en-390-index-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "index",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-390-index-sc3",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "index",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-en-390-interrupt-sc1",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "interrupt",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-en-390-interrupt-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "interrupt",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-390-interrupt-sc3",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "interrupt",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-en-390-rapid-sc1",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapid",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-en-390-rapid-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapid",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-390-rapid-sc3",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapid",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-en-390-rapidDirect-sc1",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapidDirect",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-en-390-rapidDirect-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapidDirect",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-390-rapidDirect-sc3",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapidDirect",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-en-1440-direct-sc1",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "direct",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-en-1440-direct-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "direct",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-1440-direct-sc3",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "direct",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-en-1440-index-sc1",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "index",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-en-1440-index-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "index",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-1440-index-sc3",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "index",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-en-1440-interrupt-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "interrupt",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-1440-rapid-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "rapid",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-en-1440-rapidDirect-sc2",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "rapidDirect",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-390-direct-sc1",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "direct",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-de-390-direct-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "direct",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-390-direct-sc3",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "direct",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-de-390-index-sc1",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "index",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-de-390-index-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "index",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-390-index-sc3",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "index",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-de-390-interrupt-sc1",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "interrupt",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-de-390-interrupt-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "interrupt",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-390-interrupt-sc3",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "interrupt",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-de-390-rapid-sc1",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapid",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-de-390-rapid-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapid",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-390-rapid-sc3",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapid",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-de-390-rapidDirect-sc1",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapidDirect",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-de-390-rapidDirect-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapidDirect",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-390-rapidDirect-sc3",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "v": {
+      "path": "rapidDirect",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-de-1440-direct-sc1",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "direct",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-de-1440-direct-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "direct",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-1440-direct-sc3",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "direct",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-de-1440-index-sc1",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "index",
+      "scenario": 0
+     }
+    },
+    {
+     "n": "geom-de-1440-index-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "index",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-1440-index-sc3",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "index",
+      "scenario": 2
+     }
+    },
+    {
+     "n": "geom-de-1440-interrupt-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "interrupt",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-1440-rapid-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "rapid",
+      "scenario": 1
+     }
+    },
+    {
+     "n": "geom-de-1440-rapidDirect-sc2",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "v": {
+      "path": "rapidDirect",
+      "scenario": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "flow",
+   "title": "Mobile simulation interaction flow: approve/reject, decision under the figure, collapsible legend/log, chip layout, focus, no forced scroll (+ desktop layout parity)",
+   "covers": [
+    "WEB-BUG-002 mobile flow",
+    "mobile usability vs responsive design"
+   ],
+   "timing": false,
+   "evaluator": "flow",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true
+    },
+    {
+     "browser": "firefox",
+     "required": true
+    },
+    {
+     "browser": "webkit",
+     "required": true,
+     "flags": [
+      "touch"
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "n": "flow-en-375-sc1-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-375-sc2-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-375-sc2-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-en-375-sc3-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-375-sc3-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-en-390-sc1-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-390-sc2-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-390-sc2-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-en-390-sc3-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-390-sc3-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-en-768-sc1-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-768-sc2-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-768-sc2-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-en-768-sc3-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-768-sc3-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "desk-en-1440",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "e": "flow-desktop"
+    },
+    {
+     "n": "flow-de-375-sc1-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-375-sc2-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-375-sc2-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-375-sc3-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-375-sc3-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-390-sc1-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-390-sc2-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-390-sc2-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-390-sc3-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-390-sc3-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-768-sc1-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-768-sc2-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-768-sc2-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-768-sc3-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-768-sc3-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 768,
+     "h": 1024,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "desk-de-1440",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "e": "flow-desktop"
+    }
+   ]
+  },
+  {
+   "id": "flow-reduced",
+   "title": "Same flow with native prefers-reduced-motion",
+   "covers": [
+    "WEB-BUG-002 under reduced motion",
+    "reduced motion: instant end states"
+   ],
+   "timing": false,
+   "evaluator": "flow",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    },
+    {
+     "browser": "firefox",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    },
+    {
+     "browser": "webkit",
+     "required": true,
+     "flags": [
+      "reduce",
+      "touch"
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "n": "flow-en-375-sc1-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-375-sc2-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-375-sc2-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-en-375-sc3-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-375-sc3-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-en-390-sc1-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-390-sc2-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-390-sc2-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-en-390-sc3-ok",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-en-390-sc3-rej",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-375-sc1-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-375-sc2-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-375-sc2-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-375-sc3-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-375-sc3-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 667,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-390-sc1-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 0,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-390-sc2-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-390-sc2-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 1,
+      "OK": 0
+     }
+    },
+    {
+     "n": "flow-de-390-sc3-ok",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 1
+     }
+    },
+    {
+     "n": "flow-de-390-sc3-rej",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "flow",
+     "v": {
+      "SC": 2,
+      "OK": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "index-mapping",
+   "title": "Application index: all 8 areas, simulation button only for 02/03/04, scenario mapping, focus, scroll, 45 repeated switches, intro sentence",
+   "covers": [
+    "WEB-BUG-001 application index",
+    "observable behaviour vs hidden attribute"
+   ],
+   "timing": false,
+   "evaluator": "index",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true
+    },
+    {
+     "browser": "firefox",
+     "required": true
+    },
+    {
+     "browser": "webkit",
+     "required": true
+    }
+   ],
+   "expr": "index-mapping",
+   "rows": [
+    {
+     "n": "bug-en-375",
+     "p": "/what-is-visjar/?qa",
+     "w": 375,
+     "h": 812
+    },
+    {
+     "n": "bug-en-390",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "bug-en-768",
+     "p": "/what-is-visjar/?qa",
+     "w": 768,
+     "h": 1024
+    },
+    {
+     "n": "bug-en-1440",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900
+    },
+    {
+     "n": "bug-de-375",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 375,
+     "h": 812
+    },
+    {
+     "n": "bug-de-390",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "bug-de-768",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 768,
+     "h": 1024
+    },
+    {
+     "n": "bug-de-1440",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900
+    }
+   ]
+  },
+  {
+   "id": "index-mapping-reduced",
+   "title": "Application index with reduced motion (end states immediate)",
+   "covers": [
+    "WEB-BUG-001 under reduced motion"
+   ],
+   "timing": false,
+   "evaluator": "index-reduced",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    },
+    {
+     "browser": "firefox",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    },
+    {
+     "browser": "webkit",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    }
+   ],
+   "expr": "index-mapping",
+   "rows": [
+    {
+     "n": "bug-en-390",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "bug-en-1440",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900
+    },
+    {
+     "n": "bug-de-390",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "bug-de-1440",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900
+    }
+   ]
+  },
+  {
+   "id": "pause-toggle",
+   "title": "Motion pause toggle (WCAG 2.2.2), storage, scene regression at 390/1440",
+   "covers": [
+    "pause control (WCAG 2.2.2)",
+    "WEB-BUG-001 (.motion[hidden] must stay hidden)"
+   ],
+   "timing": false,
+   "evaluator": "toggle",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true
+    },
+    {
+     "browser": "firefox",
+     "required": true
+    },
+    {
+     "browser": "webkit",
+     "required": false,
+     "note": "not part of the WebKit gate (never run in WebKit before V2.0.1)"
+    }
+   ],
+   "rows": [
+    {
+     "n": "toggle-en-390",
+     "p": "/what-is-visjar/",
+     "w": 390,
+     "h": 844,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "reg-en-390",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "scene-short",
+     "s": [
+      "scene",
+      "scenarios"
+     ]
+    },
+    {
+     "n": "toggle-en-1440",
+     "p": "/what-is-visjar/",
+     "w": 1440,
+     "h": 900,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "reg-en-1440",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "e": "scene-short",
+     "s": [
+      "scene",
+      "scenarios"
+     ]
+    },
+    {
+     "n": "toggle-de-390",
+     "p": "/de/was-ist-visjar/",
+     "w": 390,
+     "h": 844,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "reg-de-390",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "scene-short",
+     "s": [
+      "scene",
+      "scenarios"
+     ]
+    },
+    {
+     "n": "toggle-de-1440",
+     "p": "/de/was-ist-visjar/",
+     "w": 1440,
+     "h": 900,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "reg-de-1440",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "e": "scene-short",
+     "s": [
+      "scene",
+      "scenarios"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pause-toggle-reduced",
+   "title": "Pause toggle hidden with reduced motion",
+   "covers": [
+    "WEB-BUG-001 .motion[hidden] under reduced motion"
+   ],
+   "timing": false,
+   "evaluator": "toggle-reduced",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    },
+    {
+     "browser": "firefox",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "n": "toggle-en-390",
+     "p": "/what-is-visjar/",
+     "w": 390,
+     "h": 844,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "toggle-en-1440",
+     "p": "/what-is-visjar/",
+     "w": 1440,
+     "h": 900,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "toggle-de-390",
+     "p": "/de/was-ist-visjar/",
+     "w": 390,
+     "h": 844,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "toggle-de-1440",
+     "p": "/de/was-ist-visjar/",
+     "w": 1440,
+     "h": 900,
+     "e": "toggle",
+     "s": []
+    }
+   ]
+  },
+  {
+   "id": "reduced-motion",
+   "title": "Reduced motion behaviour of hero, scene, simulation (no autostart, immediate end states, no running animations)",
+   "covers": [
+    "reduced motion"
+   ],
+   "timing": false,
+   "evaluator": "reduced-motion",
+   "inputs": [
+    "assets/explainer.css",
+    "assets/explainer.js",
+    "assets/explainer.figure.js",
+    "assets/visjar-assistant.js",
+    "assets/visjar-assistant.css",
+    "what-is-visjar/index.html",
+    "de/was-ist-visjar/index.html"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    },
+    {
+     "browser": "firefox",
+     "required": true,
+     "flags": [
+      "reduce"
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "n": "rm-en",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "e": "rm-full"
+    },
+    {
+     "n": "rm-de-390",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "rm-short"
+    }
+   ]
+  },
+  {
+   "id": "pages",
+   "title": "All other pages load: title, language, no overflow, no broken images (landing, versions, v1 archive; 390/1440)",
+   "covers": [
+    "landing and archive intact"
+   ],
+   "timing": false,
+   "evaluator": "pages",
+   "inputs": [
+    "index.html",
+    "de/index.html",
+    "assets/landing.css",
+    "assets/landing.js",
+    "what-is-visjar/versions/index.html",
+    "de/was-ist-visjar/versionen/index.html",
+    "what-is-visjar/v1/index.html",
+    "de/was-ist-visjar/v1/index.html"
+   ],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": true
+    },
+    {
+     "browser": "firefox",
+     "required": true
+    }
+   ],
+   "expr": "page",
+   "rows": [
+    {
+     "n": "page-root-390",
+     "p": "/",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "page-root-1440",
+     "p": "/",
+     "w": 1440,
+     "h": 900
+    },
+    {
+     "n": "page-de-390",
+     "p": "/de/",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "page-de-1440",
+     "p": "/de/",
+     "w": 1440,
+     "h": 900
+    },
+    {
+     "n": "page-what-is-visjar_versions-390",
+     "p": "/what-is-visjar/versions/",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "page-what-is-visjar_versions-1440",
+     "p": "/what-is-visjar/versions/",
+     "w": 1440,
+     "h": 900
+    },
+    {
+     "n": "page-de_was-ist-visjar_versionen-390",
+     "p": "/de/was-ist-visjar/versionen/",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "page-de_was-ist-visjar_versionen-1440",
+     "p": "/de/was-ist-visjar/versionen/",
+     "w": 1440,
+     "h": 900
+    },
+    {
+     "n": "page-what-is-visjar_v1-390",
+     "p": "/what-is-visjar/v1/",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "page-what-is-visjar_v1-1440",
+     "p": "/what-is-visjar/v1/",
+     "w": 1440,
+     "h": 900
+    },
+    {
+     "n": "page-de_was-ist-visjar_v1-390",
+     "p": "/de/was-ist-visjar/v1/",
+     "w": 390,
+     "h": 844
+    },
+    {
+     "n": "page-de_was-ist-visjar_v1-1440",
+     "p": "/de/was-ist-visjar/v1/",
+     "w": 1440,
+     "h": 900
+    }
+   ]
+  },
+  {
+   "id": "production-smoke",
+   "title": "Post-release smoke test against the live site (needs network; not part of the release gate)",
+   "covers": [
+    "production availability"
+   ],
+   "timing": false,
+   "evaluator": "production-smoke",
+   "base": "production",
+   "inputs": [],
+   "runs": [
+    {
+     "browser": "chrome",
+     "required": false
+    },
+    {
+     "browser": "firefox",
+     "required": false
+    }
+   ],
+   "rows": [
+    {
+     "n": "toggle-en-390",
+     "p": "/what-is-visjar/",
+     "w": 390,
+     "h": 844,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "reg-en-390",
+     "p": "/what-is-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "scene-short",
+     "s": [
+      "scene",
+      "scenarios"
+     ]
+    },
+    {
+     "n": "toggle-en-1440",
+     "p": "/what-is-visjar/",
+     "w": 1440,
+     "h": 900,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "reg-en-1440",
+     "p": "/what-is-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "e": "scene-short",
+     "s": [
+      "scene",
+      "scenarios"
+     ]
+    },
+    {
+     "n": "toggle-de-390",
+     "p": "/de/was-ist-visjar/",
+     "w": 390,
+     "h": 844,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "reg-de-390",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 390,
+     "h": 844,
+     "e": "scene-short",
+     "s": [
+      "scene",
+      "scenarios"
+     ]
+    },
+    {
+     "n": "toggle-de-1440",
+     "p": "/de/was-ist-visjar/",
+     "w": 1440,
+     "h": 900,
+     "e": "toggle",
+     "s": []
+    },
+    {
+     "n": "reg-de-1440",
+     "p": "/de/was-ist-visjar/?qa",
+     "w": 1440,
+     "h": 900,
+     "e": "scene-short",
+     "s": [
+      "scene",
+      "scenarios"
+     ]
+    },
+    {
+     "n": "page-root-390",
+     "p": "/",
+     "w": 390,
+     "h": 844,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-root-1440",
+     "p": "/",
+     "w": 1440,
+     "h": 900,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-de-390",
+     "p": "/de/",
+     "w": 390,
+     "h": 844,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-de-1440",
+     "p": "/de/",
+     "w": 1440,
+     "h": 900,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-what-is-visjar_versions-390",
+     "p": "/what-is-visjar/versions/",
+     "w": 390,
+     "h": 844,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-what-is-visjar_versions-1440",
+     "p": "/what-is-visjar/versions/",
+     "w": 1440,
+     "h": 900,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-de_was-ist-visjar_versionen-390",
+     "p": "/de/was-ist-visjar/versionen/",
+     "w": 390,
+     "h": 844,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-de_was-ist-visjar_versionen-1440",
+     "p": "/de/was-ist-visjar/versionen/",
+     "w": 1440,
+     "h": 900,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-what-is-visjar_v1-390",
+     "p": "/what-is-visjar/v1/",
+     "w": 390,
+     "h": 844,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-what-is-visjar_v1-1440",
+     "p": "/what-is-visjar/v1/",
+     "w": 1440,
+     "h": 900,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-de_was-ist-visjar_v1-390",
+     "p": "/de/was-ist-visjar/v1/",
+     "w": 390,
+     "h": 844,
+     "e": "page",
+     "s": []
+    },
+    {
+     "n": "page-de_was-ist-visjar_v1-1440",
+     "p": "/de/was-ist-visjar/v1/",
+     "w": 1440,
+     "h": 900,
+     "e": "page",
+     "s": []
+    }
+   ]
+  }
+ ]
+}

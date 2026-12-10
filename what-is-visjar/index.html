@@ -154,13 +154,12 @@
         <li class="core"><h3>VISJAR · understands, plans, coordinates</h3><p>Checks permissions, context and available resources along the way.</p></li>
         <li><ul><li><b>Your knowledge</b> Notes and files</li><li><b>Your tools</b> Calendar and projects</li><li><b>The right AI</b> Local, or external if you approve it</li></ul></li>
       </ol>
+      <p class="sim-intro">Explore three interactive examples of how VISJAR could work.</p>
       <div class="win" id="sim">
         <header><b>simulation · <span id="figcap"></span></b><span class="state" id="state" data-mode="idle"><i aria-hidden="true">○</i><span></span></span></header>
         <div class="scn" id="scn" role="group" aria-label="choose example"><span>choose example</span></div>
         <div class="inner">
-          <div class="figcol"><div id="fig"></div><ol class="legend" id="legend" aria-hidden="true" hidden></ol></div>
-          <button class="btn primary run" id="run" type="button">Run simulation</button>
-          <ol class="log" id="log" aria-live="polite" aria-label="Simulated event log" data-empty="idle · press “Run simulation” to start"></ol>
+          <div class="figcol" id="figcol"><div id="fig"></div><ol class="legend" id="legend" aria-label="Module legend" hidden></ol><button class="chip leg-toggle" id="legToggle" type="button" aria-expanded="false" aria-controls="legend">Module legend</button></div>
           <div class="decision" id="decision" role="group" aria-labelledby="declbl">
             <span id="declbl">decision · not required yet</span>
             <div class="row">
@@ -168,6 +167,9 @@
               <button class="btn" id="reject" type="button" disabled>Reject (simulated)</button>
             </div>
           </div>
+          <button class="btn primary run" id="run" type="button">Run simulation</button>
+          <ol class="log" id="log" aria-live="polite" aria-label="Simulated event log" data-empty="idle · press “Run simulation” to start"></ol>
+          <button class="chip log-toggle" id="logToggle" type="button" aria-expanded="false" aria-controls="log">Full event log</button>
           <div class="briefs" id="briefs"><div class="brief" data-sc="0"><h3><span>1</span> Summarize notes</h3><dl><dt>your request</dt><dd>“Summarize my notes on the garden project.”</dd><dt>context & knowledge</dt><dd>Your notes on this device; nothing leaves it.</dd><dt>modules & tools</dt><dd>Assistant · Security · Knowledge · local model</dd><dt>processing</dt><dd>The core plans the steps, Security confirms local read access, Knowledge retrieves the notes, a local model writes the summary.</dd><dt>approval</dt><dd>Not needed – read-only and local.</dd><dt>result</dt><dd>A short summary with links to the original notes.</dd></dl></div><div class="brief" data-sc="1"><h3><span>2</span> Current sources</h3><dl><dt>your request</dt><dd>“What is new on this topic? Please use current sources.”</dd><dt>context & knowledge</dt><dd>Your earlier notes on the topic (local).</dd><dt>modules & tools</dt><dd>Assistant · Knowledge · external model (optional)</dd><dt>processing</dt><dd>The core checks local knowledge first. Current information needs an external model.</dd><dt>approval</dt><dd>Required: data leaves the device and may cost money. You see what is sent and the estimated cost.</dd><dt>result</dt><dd>Approved: answer with sources. Rejected: answer from local knowledge only.</dd></dl></div><div class="brief" data-sc="2"><h3><span>3</span> Move appointment</h3><dl><dt>your request</dt><dd>“Move my dentist appointment to next week.”</dd><dt>context & knowledge</dt><dd>Calendar entries and your usual free times.</dd><dt>modules & tools</dt><dd>Assistant · Knowledge · Automation (calendar tool)</dd><dt>processing</dt><dd>The core finds a free slot and prepares the change. Changing the calendar is a write action.</dd><dt>approval</dt><dd>Required before anything is written.</dd><dt>result</dt><dd>Approved: entry moved, you get a confirmation. Rejected: calendar unchanged, only a suggestion.</dd></dl></div><p class="sc-status">Example · simulated – planned behaviour, not available in VISJAR yet. The module mapping is illustrative.</p></div>
           <div class="chips" id="chips" role="group" aria-label="show phase"><span>show phase</span></div>
           <p class="note simnote">Simulation – illustrates planned behaviour, not a running system. The nine nodes are a visual metaphor of the logo, not a fixed number of modules. Modules can be added or left out.</p>

@@ -1,2 +1,9 @@
 # Impeccable hook session cache (absolute local paths, per machine)
 .impeccable/hook.cache.json
+# Intern, nicht veroeffentlichen (liegen lokal ausserhalb des Repos, per Junction eingebunden)
+/.concept
+/.impeccable
+
+# Python bytecode caches
+__pycache__/
+*.pyc

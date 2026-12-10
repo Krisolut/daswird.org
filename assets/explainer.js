@@ -12,9 +12,10 @@
   function mk(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function pauseOffscreen(el) { if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { el.classList.toggle('paused', !es[0].isIntersecting); }).observe(el); }
   function settle(e, to, o) {                                // interruptible tween, keeps the reached state
-    e.getAnimations().forEach(function (a) { try { a.commitStyles(); } catch (x) {} a.cancel(); });
+    var from = {}, cs = getComputedStyle(e); for (var k2 in to) from[k2] = cs[k2];   // WEB-BUG-003: freeze the reached state
+    e.getAnimations().forEach(function (a) { a.cancel(); });                          // without relying on commitStyles()
+    for (var k3 in from) e.style[k3] = from[k3];
     if (reduce || !o) { for (var k in to) e.style[k] = to[k]; return; }
-    var from = {}, cs = getComputedStyle(e); for (var k2 in to) from[k2] = cs[k2];
     var a = e.animate([from, to], Object.assign({ fill: 'forwards' }, o));
     a.finished.then(function () { for (var k in to) e.style[k] = to[k]; a.cancel(); }, function () {});
   }
@@ -216,7 +217,12 @@
     var host = $('fig');
     if (!host || !window.VisjarFigure2) return;
     var log = $('log'), stateEl = $('state'), cap = $('figcap'), approve = $('approve'), reject = $('reject');
-    var chips = $('chips'), decision = $('decision'), declbl = $('declbl'), runBtn = $('run'), scn = $('scn');
+    var chips = $('chips'), decision = $('decision'), declbl = $('declbl'), runBtn = $('run'), scn = $('scn'), win = $('sim');
+    // WEB-BUG-002: disclosure toggles for the compact legend and the event log (visible on small screens only, CSS)
+    function disclose(btn, box, cls) {
+      btn.addEventListener('click', function () { var o = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', String(o)); box.classList.toggle(cls, o); });
+    }
+    disclose($('legToggle'), $('figcol'), 'leg-open'); disclose($('logToggle'), win, 'log-open');
     var briefs = Array.prototype.slice.call(document.querySelectorAll('#briefs .brief'));
     var scEls = I.sc.map(function (x, i) {                   // example scenarios (AP4): one flow at a time
       var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = (i + 1) + ' ' + x.name;
@@ -238,6 +244,7 @@
       stateEl.dataset.mode = m; stateEl.firstChild.textContent = md[0]; stateEl.lastChild.textContent = md[1];
       approve.disabled = reject.disabled = m !== 'await';
       decision.classList.toggle('on', m === 'await');
+      win.dataset.mode = m;                                  // WEB-BUG-002: mobile layout puts the decision first while it waits
       declbl.textContent = m === 'await' ? I.decOn : I.decIdle;
       runBtn.textContent = m === 'running' || m === 'await' || m === 'suspended' ? I.restart : m === 'done' ? I.again : I.run;
     }

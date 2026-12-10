@@ -44,12 +44,31 @@ Run from anywhere; paths are resolved relative to this folder.
   rapid index selection (aria-expanded, highlighted parts and lines, context text, sim link) and the
   "play as simulation" link (scenario, scroll, focus). `collide.js` also covers scenario runs and
   rapid scenario switching since AP4.
+- `qa/geom.js` – geometry/label synchronisation (WEB-BUG-003): `await VDGeom.check({ path, scenario })`,
+  `path` = `direct` | `index` | `interrupt` | `rapid` | `rapidDirect`. On every frame in which a module label
+  is visible, all six segments must share one offset (not the logo position) and no logo line may be
+  visible. Returns frame counts, violations and a state snapshot (`snap`) to compare entry paths.
+  Checks intermediate states; the other tools measure collisions, flow order and final states.
 - `qa/runner.mjs` – runs the in-page QA tools in locally installed browsers without extra dependencies
   (Node ≥ 22): Chrome via CDP, Firefox via WebDriver BiDi. `node tools/qa/runner.mjs --browser chrome|firefox
   [--reduce] --jobs jobs.json [--out result.json]`; `--reduce` sets the browser's native
   `prefers-reduced-motion`. Each result lists console errors, exceptions and failed requests. Serve the site
   first. Browser emulation of widths is not a physical-device test.
-- Design lint (impeccable, `.impeccable/config.json`) excludes the archived v1 pages and assets on
+  **WebKit (V2.0.1):** `--browser webkit [--touch] [--reduce]` uses Playwright's WebKit build. Playwright is a
+  local development tool, **not** a dependency of this repository (no `package.json`, nothing is deployed).
+  Setup, outside the repo: `mkdir <dir> && cd <dir> && npm init -y && npm i -D playwright &&
+  PLAYWRIGHT_BROWSERS_PATH=<dir>/browsers npx playwright install webkit`; then run the runner with
+  `VDQA_PLAYWRIGHT=<dir>` and `PLAYWRIGHT_BROWSERS_PATH=<dir>/browsers`. `--touch` = touch input + mobile flag.
+  This is Playwright's WebKit port on Windows (not Apple's iOS Safari): it covers WebKit's Web Animations and
+  rendering code, but not iOS-specific behaviour. It does not replace the manual iPhone check.
+- `qa/qa.mjs` – **central QA runner** over the versioned matrix (`qa/matrix/`): profiles `targeted`,
+  `regression`, `release`, `post-release`; starts and stops its own local server, writes `summary.json` and
+  `summary.md`, uses meaningful exit codes, treats a missing required browser as an unmet gate. See
+  `qa/README.md` (commands, defect-to-test mapping, gaps). `qa/selftest.mjs` and `qa/selftest_archive.py`
+  validate the QA tools with known-good and known-bad controls.
+- `deploy/` – deployment allowlist (`policy.json`), artifact builder, public release boundary check,
+  tracked-path guard and an inactive Pages workflow draft. See `deploy/README.md`.
+- Design lint (impeccable; its config lives in the local, untracked `.impeccable/` folder, which is not published) excludes the archived v1 pages and assets on
   purpose: they are historical records and must keep their original look. The technical checks above
   still cover them.
 

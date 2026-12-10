@@ -150,18 +150,29 @@
     var mark = window.VisjarAssistant ? VisjarAssistant.mount(live, { size: 120, initial: 'idle', glow: false, prefix: id + 'L' }) : null;
 
     /* ---------- tween helper (WAAPI, interruptible, commits current state) ---------- */
+    /* WEB-BUG-003: never rely on commitStyles() alone. If it throws or is not applied (seen on iOS
+     * Safari), cancel() would drop the element back to its initial inline style – a segment at its logo
+     * position, a logo line visible again. Interrupting: freeze the computed current value inline.
+     * Finishing: write the exact target values inline. Resolves true only when the tween completed. */
+    function freeze(e, props) {
+      var cs = getComputedStyle(e), v = {};
+      for (var k in props) v[k] = cs[k];
+      e.getAnimations().forEach(function (a) { a.cancel(); });
+      for (var k2 in v) e.style[k2] = v[k2];
+    }
     function tw(e, props, dur, delay, ease) {
-      e.getAnimations().forEach(function (a) { try { a.commitStyles(); } catch (x) {} a.cancel(); });
-      if (reduce || !dur) { for (var k in props) e.style[k] = props[k]; return Promise.resolve(); }
+      var run = e.getAnimations();
+      if (run.length) { var all = {}; run.forEach(function (a) { (a.effect.getKeyframes ? a.effect.getKeyframes() : []).forEach(function (f) { for (var k in f) if (k in e.style && k !== 'offset' && k !== 'easing' && k !== 'composite' && k !== 'computedOffset') all[k] = 1; }); }); freeze(e, all); }
+      if (reduce || !dur) { for (var k in props) e.style[k] = props[k]; return Promise.resolve(true); }
       var a = e.animate([props], { duration: dur, delay: delay || 0, easing: ease || 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
-      return a.finished.then(function () { try { a.commitStyles(); } catch (x) {} a.cancel(); }, function () {});
+      return a.finished.then(function () { for (var k in props) e.style[k] = props[k]; a.cancel(); return true; }, function () { return false; });
     }
 
     /* ---------- phases ---------- */
     /* Choreography per phase change (VIS-D06): 1 clear – labels out (and live mark out) before
      * anything moves; 2 move – geometry; 3 reveal – labels only once every element has reached
      * its final position. Labels never coexist with moving geometry. */
-    var lastGroup = 0, labelsOn = false, liveOn = true, geomDone = 0;
+    var lastGroup = 0, labelsOn = false, liveOn = true, applySeq = 0;
     function group(n) { return n === 0 || n === 4 ? 0 : n === 1 ? 1 : 2; }
     function apply(n) {
       var id0 = n === 0 || n === 4, dec = n === 1, arch = n === 2 || n === 3, fn = n === 3, D = 900, sc = SC[cur];
@@ -183,9 +194,12 @@
       var gp = pre + (leaving ? 180 : 0);                     // geometry start
       var EZ = leaving ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.65,0,.35,1)';
       // 2 move
+      var seq = ++applySeq, geo = [], away = 0;               // WEB-BUG-003: geometry promises of this call
+      // is an element already at its target transform? (rapid changes can leave geometry mid-move)
+      var at = function (e, tf) { var m = new DOMMatrix(getComputedStyle(e).transform), t = new DOMMatrix(tf); if (Math.abs(m.e - t.e) > .3 || Math.abs(m.f - t.f) > .3 || Math.abs(m.a - t.a) > .01) away++; return tf; };
       segs.forEach(function (s, i) {
         var o = arch ? OUT : dec ? 12 : 0;
-        tw(s, { transform: T(sideN[i][0] * o, sideN[i][1] * o), opacity: arch ? (fn ? (sc.tool && i === 0 ? 1 : .4) : .6) : 1 }, D, gp + i * 40, EZ);
+        geo[geo.length] = tw(s, { transform: at(s, T(sideN[i][0] * o, sideN[i][1] * o)), opacity: arch ? (fn ? (sc.tool && i === 0 ? 1 : .4) : .6) : 1 }, D, gp + i * 40, EZ);
       });
       tw(dots, { opacity: (dec || arch) ? 0 : 1 }, 400, joining ? gp + D - 200 : pre);
       conn.concat(spokes, chev).forEach(function (l, i) {
@@ -195,25 +209,30 @@
       });
       nodes.forEach(function (c, i) {
         var p = arch ? nArch[i] : N[i];
-        tw(c, { transform: T(p[0], p[1]), opacity: fn && !act(i) ? .4 : 1 }, joining ? D - 180 : D, gp + (joining ? 0 : 100 + i * 60), EZ);
+        geo[geo.length] = tw(c, { transform: at(c, T(p[0], p[1])), opacity: fn && !act(i) ? .4 : 1 }, joining ? D - 180 : D, gp + (joining ? 0 : 100 + i * 60), EZ);
       });
-      tw(core, { transform: T(0, 0, arch ? 1.3 : 1) }, D, gp, EZ);
+      geo[geo.length] = tw(core, { transform: at(core, T(0, 0, arch ? 1.3 : 1)) }, D, gp, EZ);
       rings.forEach(function (r) { tw(r, { opacity: arch ? 1 : dec ? .45 : 0 }, D, gp); });
       links.forEach(function (l, i) { tw(l, { strokeDashoffset: fn && act(i) ? 0 : l._len }, fn ? 500 : 200, fn ? gp + (moving ? D : 0) + 200 + i * 180 : 0, 'cubic-bezier(.3,0,.2,1)'); });
       tw(ext, { opacity: fn && sc.ext ? 1 : 0 }, fn && sc.ext ? 400 : 150, fn && sc.ext ? gp + (moving ? D : 0) + 500 : 0);
       tw(tool, { opacity: fn && sc.tool ? 1 : 0 }, fn && sc.tool ? 400 : 150, fn && sc.tool ? gp + (moving ? D : 0) + 500 : 0);
       tw(req, { opacity: fn ? 1 : 0 }, fn ? 400 : 150, fn ? gp + (moving ? D : 0) + 350 : 0);
-      // 3 reveal
-      var settle = gp + (moving ? D + 260 : 0);              // last segment delay (5×40) + margin
-      // AP4: a change within the same group can arrive while the previous move is still running
-      // (rapid scenario switching). Labels then wait for that move, not just for this call.
-      var now = performance.now();
-      if (moving) geomDone = now + settle; else if (now < geomDone) settle = Math.max(settle, geomDone - now);
-      labels.forEach(function (t, i) {
-        var on = arch && (t !== lbExt && t !== lbReq && GATES.indexOf(t) < 0) || fn && (t === lbReq || t === lbExt && sc.ext);
-        if (on) tw(t, { opacity: 1 }, 260, settle + (t === lbExt || t === lbReq ? 500 : 0) + i * 20);
-        else if (!moving) tw(t, { opacity: 0 }, 120);
-      });
+      // 3 reveal – WEB-BUG-003: labels appear only once every geometry tween started by THIS call has
+      // completed. A later call (rapid scenario change) restarts the geometry and supersedes the reveal
+      // (sequence guard), so labels can never coexist with moving or stale geometry.
+      var labelOn = function (t) { return arch && (t !== lbExt && t !== lbReq && GATES.indexOf(t) < 0) || fn && (t === lbReq || t === lbExt && sc.ext); };
+      if (!moving && !away) {                                 // same group, geometry already in place (e.g. phase 2 → 3)
+        labels.forEach(function (t, i) {
+          if (labelOn(t)) tw(t, { opacity: 1 }, 260, gp + (t === lbExt || t === lbReq ? 500 : 0) + i * 20);
+          else tw(t, { opacity: 0 }, 120);
+        });
+      } else {
+        if (!moving) labels.forEach(function (t) { tw(t, { opacity: 0 }, 120); });   // geometry still/again moving: clear first
+        Promise.all(geo).then(function () {
+          if (seq !== applySeq) return;
+          labels.forEach(function (t, i) { if (labelOn(t)) tw(t, { opacity: 1 }, 260, 60 + (t === lbExt || t === lbReq ? 500 : 0) + i * 20); });
+        });
+      }
       if (id0) tw(live, { opacity: 1 }, 380, joining ? gp + D + 340 : pre);   // after the lines have re-formed
       setLegend(arch, fn, fn && sc.ext, false);
       labelsOn = arch; liveOn = id0; lastGroup = group(n);

@@ -1,5 +1,7 @@
-import re, sys, html
-SRC = "E:/VISJAR/Design/Logo/modules/visjar-module-{}-badge.svg"
+import os, re, sys, html
+# Folder with the nine module badge SVGs (visjar-module-<id>-badge.svg); set VISJAR_MODULE_BADGES.
+# Default: a relative folder "module-badges" next to the working directory.
+SRC = os.path.join(os.environ.get("VISJAR_MODULE_BADGES", "module-badges"), "visjar-module-{}-badge.svg")
 MODS = [("assistant", "Assistent"), ("knowledge", "Wissen"), ("development", "Entwicklung"),
         ("agency", "Agency"), ("media", "Medien"), ("automation", "Automation"),
         ("infra", "Infra"), ("security", "Sicherheit"), ("monitoring", "Monitoring")]

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks commits that would track internal content. Enable per clone: git config core.hooksPath tools/deploy/hooks
+root=$(git rev-parse --show-toplevel)
+exec python -I -X utf8 "$root/tools/deploy/guard_tracked.py"
