@@ -19,6 +19,22 @@
     a.finished.then(function () { for (var k in to) e.style[k] = to[k]; a.cancel(); }, function () {});
   }
 
+  /* ---------- AP5-D01: pause continuous decorative motion (WCAG 2.2.2) ----------
+   * Reduced motion already stops all loops, so the toggle only appears without it. The choice is kept
+   * locally (localStorage) so it applies on the next visit; nothing leaves the device. */
+  var mt = $('motionToggle'), MK = 'vd-motion-paused', motionPaused = false;
+  if (mt && !reduce) {
+    try { motionPaused = localStorage.getItem(MK) === '1'; } catch (x) {}
+    var setMotion = function (p) {
+      motionPaused = p;
+      document.documentElement.classList.toggle('motion-paused', p);
+      mt.setAttribute('aria-pressed', String(p));
+      try { if (p) localStorage.setItem(MK, '1'); else localStorage.removeItem(MK); } catch (x) {}
+    };
+    setMotion(motionPaused); mt.hidden = false;
+    mt.addEventListener('click', function () { setMotion(!motionPaused); });
+  }
+
   /* ---------- hero: the complete mark, startup once, then idle ---------- */
   var hm = $('heroMark');
   if (VA && hm) {
@@ -253,7 +269,7 @@
     approve.addEventListener('click', function () { decideKeepFocus(true); });
     reject.addEventListener('click', function () { decideKeepFocus(false); });
     if (!reduce && 'IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); if (!started) fig.run(); } }, { threshold: .5 });
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); if (!started && !motionPaused) fig.run(); } }, { threshold: .5 });   // AP5-D01: no autoplay while motion is paused
       io.observe(host);
     }
   })();

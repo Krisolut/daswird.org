@@ -62,6 +62,14 @@ section { padding: 120px 0; }
 .lang span[aria-current] { color: var(--text); }
 .lang a, .back { color: var(--muted); text-decoration: none; transition: color .15s; }
 .lang a:hover, .back:hover { color: var(--text); }
+/* AP5-D01: pause continuous decorative motion (WCAG 2.2.2). Header toggle, shown only with JS and
+   without reduced motion; pauses the breathing/pulse loops of the VISJAR marks on this page. */
+.motion { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font: 13px var(--mono); transition: color .15s; }
+.motion:hover, .motion[aria-pressed="true"] { color: var(--text); }
+.motion:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.motion .ic { width: 9px; height: 10px; box-sizing: border-box; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.motion[aria-pressed="true"] .ic { width: 0; height: 0; border-style: solid; border-color: transparent; border-width: 5px 0 5px 9px; border-left-color: var(--pink-t); }
+.motion-paused .vj, .motion-paused .vj * { animation-play-state: paused !important; }
 footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font: 12px var(--mono); color: var(--muted); }
 footer .bar { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 footer a { color: var(--muted); display: inline-block; padding: 5px 0; }   /* AP5: 24 px target height (WCAG 2.5.8) */
@@ -380,6 +388,8 @@ html:not(.js) .win { display: none; }
   .chip { box-sizing: border-box; min-width: 44px; padding: 4px 12px; }
   .btn { box-sizing: border-box; }
   .lang a, .lang span { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .motion { min-width: 44px; min-height: 44px; justify-content: center; }
+  .motion .tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* icon only; name stays */
   .lang { gap: 0; }
 }
 @media (max-width: 640px) {
