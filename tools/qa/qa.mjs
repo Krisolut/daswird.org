@@ -277,7 +277,7 @@ async function runUnit(u, base, outDir, env, timeoutMin, L) {
     const jf = join(outDir, 'raw', tag + '.jobs.json'), of = join(outDir, 'raw', tag + '.json');
     writeFileSync(jf, JSON.stringify(part.map(j => ({ ...j, url: origin + j.url }))));
     rmSync(of, { force: true });
-    const args = [join(HERE, 'runner.mjs'), '--browser', rec.browser, '--jobs', jf, '--out', of]; if (rec.flags.includes('reduce')) args.push('--reduce'); if (rec.flags.includes('touch')) args.push('--touch');
+    const args = [join(HERE, 'runner.mjs'), '--browser', rec.browser, '--jobs', jf, '--out', of]; if (prod) args.push('--inline-scripts'); if (rec.flags.includes('reduce')) args.push('--reduce'); if (rec.flags.includes('touch')) args.push('--touch');
     const c0 = now(); const res = await runChild('node', args, timeoutMin * 60 * 1000, env);
     rec.chunks.push({ jobs: part.map(j => j.name), sec: +((now() - c0) / 1000).toFixed(1), exit: res.code, timedOut: res.timedOut });
     if (existsSync(of)) { try { for (const x of JSON.parse(readFileSync(of, 'utf8'))) { items.set(x.name + '\0' + (items.has(x.name + '\0') ? pi : ''), x); version = version || x.browser; } } catch (e) { } }

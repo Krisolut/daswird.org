@@ -12,6 +12,7 @@ import { evaluateJob, evaluateGroup, EVALUATORS } from './evaluate.mjs';
 import { matrix, expandSuite, exprText } from './qa.mjs';
 import { checkExpression, checkExecutables, checkMatrix, isTemplate } from './syntax.mjs';
 import { writeFileSync } from 'node:fs';
+import { buildInject } from './inject.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const fx = JSON.parse(readFileSync(join(HERE, 'fixtures', 'results.json'), 'utf8'));
@@ -99,6 +100,17 @@ const tdir = mkdtempSync(join(tmpdir(), 'visjar-syntax-selftest-'));
 writeFileSync(join(tdir, 'good.mjs'), 'export const a = 1;\n'); writeFileSync(join(tdir, 'bad.mjs'), 'export const = ;\n');
 check('S8 executable with a syntax error detected, valid one accepted', checkExecutables([join(tdir, 'good.mjs')]).length === 0 && checkExecutables([join(tdir, 'bad.mjs')]).length === 1);
 rmSync(tdir, { recursive: true, force: true });
+
+// ---- script injection for the live site (served vs. inline) ---------------------------------------------
+const srcScene = readFileSync(join(HERE, 'scene.js'), 'utf8');
+const inl = buildInject(['scene'], true), srv = buildInject(['scene'], false);
+check('P1 inline mode embeds the exact repository source of the QA script and fetches nothing from /tools/', inl.includes(JSON.stringify(srcScene).slice(1, -1).slice(0, 200)) && !inl.includes('/tools/qa/') && inl.includes('data-qa-inline'));
+check('P2 served mode (local test server) is unchanged: script tag with src /tools/qa/', srv.includes("'/tools/qa/' + n") && !srv.includes('data-qa-inline'));
+check('P3 inline mode fails loudly for a QA script missing from the repository', (() => { try { buildInject(['no-such-script'], true); return false; } catch (e) { return /ENOENT|no such/i.test(String(e)); } })());
+check('P4 script names are restricted (no path traversal)', (() => { try { buildInject(['../x'], true); return false; } catch (e) { return /invalid QA script name/.test(String(e)); } })());
+check('P5 inline expression is syntactically valid and returns ok when evaluated against a stub document', await (async () => {
+  const els = []; const doc = { head: { appendChild: e => els.push(e) }, createElement: () => ({ setAttribute() { } }) };
+  return (await new Function('document', 'return ' + inl)(doc)) === 'ok' && els.length === 1 && els[0].textContent === srcScene; })());
 
 // ---- runner exit codes and error handling (no browser started) ------------------------------------------
 const out = mkdtempSync(join(tmpdir(), 'visjar-qa-selftest-'));

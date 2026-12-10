@@ -8,7 +8,7 @@
 //
 // jobs.json: [{ "name": "...", "url": "http://127.0.0.1:8787/what-is-visjar/?qa", "width": 390,
 //              "height": 844, "scripts": ["collide", "scenarios"], "expr": "VDScenarios.check()" }]
-// --reduce sets the browser's native prefers-reduced-motion (Chrome: media emulation, Firefox:
+// --inline-scripts supplies the QA scripts from this repository (live site, which does not serve /tools/). --reduce sets the browser's native prefers-reduced-motion (Chrome: media emulation, Firefox:
 // ui.prefersReducedMotion pref), so CSS and JS both see it. Each result lists console errors,
 // uncaught exceptions and failed or >= 400 requests seen during that job. --touch (webkit only) adds
 // touch input + a mobile viewport flag, closer to a phone than a narrow desktop window.
@@ -18,6 +18,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { buildInject } from './inject.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
 const browser = arg('browser', 'chrome'), reduce = !!arg('reduce', false), touch = !!arg('touch', false);
@@ -46,9 +47,8 @@ function rpc(url) {
   });
 }
 
-const inject = scripts => `(async () => { for (const n of ${JSON.stringify(scripts || [])}) {
-  const s = document.createElement('script'); s.src = '/tools/qa/' + n + '.js?' + Date.now();
-  document.head.appendChild(s); await new Promise((r, j) => { s.onload = r; s.onerror = j; }); } return 'ok'; })()`;
+const INLINE = process.argv.includes('--inline-scripts');   // live site: measurement scripts come from this repository
+const inject = scripts => buildInject(scripts, INLINE);
 const wrap = expr => `(async () => { try { return JSON.stringify(await (${expr})); } catch (e) { return JSON.stringify({ error: String(e && e.stack || e) }); } })()`;
 
 async function chrome() {
