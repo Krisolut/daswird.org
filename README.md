@@ -1,48 +1,30 @@
-# daswird.org
+<img src="favicon.svg" alt="" width="56">
 
-Statische Landing Page für die Domain **daswird.org**, gehostet über GitHub Pages.
+# daswird.org · VISJAR
 
-| Seite | EN | DE |
+[daswird.org](https://daswird.org/) ist die Website von **VISJAR**, einem unabhängigen, experimentellen und nichtkommerziellen Projekt. Die Idee ist ein modularer KI-Assistent nach dem Local-first-Prinzip, bei dem du über deine Daten und die Aktionen des Assistenten entscheidest.
+
+## Website
+
+| | Deutsch | English |
 |---|---|---|
-| Startseite (ASCII, Logo, Kontakt) | `index.html` | `de/index.html` |
-| Erklärseite (nach „VISJAR – Einfach erklärt“, Modul-Orbit) | `what-is-visjar/index.html` | `de/was-ist-visjar/index.html` |
+| Startseite | [daswird.org/de](https://daswird.org/de/) | [daswird.org](https://daswird.org/) |
+| Erklärseite | [Was ist VISJAR?](https://daswird.org/de/was-ist-visjar/) | [What is VISJAR?](https://daswird.org/what-is-visjar/) |
 
-- `assets/landing.{css,js}` – Startseite (Logo: Startup, dann Thinking 3 s / Working 5 s)
-- `assets/explainer.{css,js}` – Erklärseite (Modul-Orbit als Konzeptvisualisierung, Scroll-Reveal)
-- `assets/visjar-assistant.{js,css}` – animiertes VISJAR-Logo, Brand Identity v0.1
-- `og/` – Open-Graph-Bilder (1200×630) und ihre Vorlage `og/template.html`. Neu rendern:
-  `chrome --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=<datei>.png "file:///<pfad>/og/template.html?v=home|en|de"`
-- `favicon.svg` – VISJAR-Bildmarke (A2)
-- `apple-touch-icon.png` – Homescreen-Icon / PNG-Fallback (GitHub-Avatar 500 px)
-- `CNAME` – Custom Domain für GitHub Pages
-- `.nojekyll` – Dateien unverändert ausliefern
+Die Erklärseite zeigt das geplante Zusammenspiel der Module in einem animierten Orbit. Die dargestellten Abläufe veranschaulichen das Konzept für die Entwicklung von VISJAR.
 
-Keine Build-Schritte, keine externen Abhängigkeiten, kein Tracking.
-
-## DNS (beim Domain-Anbieter)
-
-Apex `daswird.org`:
-
-| Typ  | Name | Wert |
-|------|------|------|
-| A    | @    | 185.199.108.153 |
-| A    | @    | 185.199.109.153 |
-| A    | @    | 185.199.110.153 |
-| A    | @    | 185.199.111.153 |
-| AAAA | @    | 2606:50c0:8000::153 |
-| AAAA | @    | 2606:50c0:8001::153 |
-| AAAA | @    | 2606:50c0:8002::153 |
-| AAAA | @    | 2606:50c0:8003::153 |
-| CNAME | www | `krisolut.github.io` |
-
-Danach in den Repo-Einstellungen unter *Pages* „Enforce HTTPS“ aktivieren. Empfohlen: die Domain zusätzlich im GitHub-Account verifizieren (Settings → Pages → Verified domains), damit niemand anderes sie übernehmen kann.
+Im lokalen Website-Refinement `explainer-refinement` entstehen ein Archiv der ersten Erklärseiten-Version, lokal eingebundene Space-Grotesk-Schriften und interaktive Visualisierungen der Systemidee und ausgewählter Szenarien.
 
 ## Lokal ansehen
 
-```
-python -m http.server 8787 --directory .
+Die Website auf `main` besteht aus statischem HTML, CSS und JavaScript und wird über GitHub Pages ausgeliefert. Im Repository-Ordner genügt Python 3 für die Vorschau:
+
+```sh
+python -m http.server 8787 --bind 127.0.0.1
 ```
 
-### Hinweis Cloudflare
+[Lokale Vorschau öffnen](http://127.0.0.1:8787/)
 
-Die Domain liegt bei Cloudflare. Die GitHub-Records zunächst auf **DNS only** (graue Wolke) stellen, bis GitHub das Zertifikat ausgestellt hat und „Enforce HTTPS“ aktiv ist. Bleibt der Proxy an, SSL/TLS-Modus auf **Full (strict)** setzen. MX-/TXT-Records für die Mail-Adressen nicht anfassen.
+## Open-Source-Perspektive
+
+Für VISJAR ist eine Open-Source-Veröffentlichung perspektivisch vorgesehen. Die Projektlizenz ist noch offen.
