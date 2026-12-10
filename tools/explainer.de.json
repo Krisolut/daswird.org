@@ -97,6 +97,8 @@
   "f_ai_p": "Lokal oder freigegeben extern",
   "sim_intro": "Entdecke anhand von drei interaktiven Beispielen, wie VISJAR funktionieren könnte.",
   "sim_title": "Simulation",
+  "sim_legend_toggle": "Modul-Legende",
+  "sim_log_toggle": "Ganzes Protokoll",
   "sim_log_label": "Simuliertes Ereignisprotokoll",
   "sim_log_empty": "bereit · „Simulation starten“ drücken",
   "sim_run": "Simulation starten",

@@ -261,6 +261,8 @@ html:not(.js) .win { display: none; }
 .chip:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 .chip[aria-pressed="true"] { color: var(--text); border-color: var(--pink); }
 .legend[hidden], .legend li[hidden] { display: none !important; }
+.win .leg-toggle, .win .log-toggle { display: none; }               /* WEB-BUG-002: disclosure toggles, small screens only */
+.leg-toggle::after, .log-toggle::after { content: " ▾" / ""; } .leg-toggle[aria-expanded="true"]::after, .log-toggle[aria-expanded="true"]::after { content: " ▴" / ""; }
 .legend { display: none; margin: 10px 0 0; columns: 2; column-gap: 18px; font: 12px/1.8 var(--mono); color: var(--text-2); }
 .legend b { display: inline-block; width: 2.4ch; color: var(--pink-t); font-weight: 400; }
 
@@ -355,6 +357,17 @@ html:not(.js) .win { display: none; }
   .brief dl { grid-template-columns: 1fr; gap: 0; }
   .brief dd { margin-bottom: 6px; }
   .briefs.static { grid-template-columns: 1fr; gap: 24px; }
+  /* WEB-BUG-002: mobile flow → visualization, decision (while it waits), run, current event, rest */
+  .win .figcol { order: 0; } .win .decision.on { order: 1; } .win .run { order: 2; } .win .log { order: 3; } .win .log-toggle { order: 4; }
+  .win .decision { order: 5; } .win .briefs { order: 6; } .win .chips { order: 7; } .win .simnote { order: 8; }
+  .win[data-mode="await"] .run { background: none; color: var(--text); border-color: var(--ctl-line); }   /* approval outranks restart */
+  .win .inner > .log-toggle { justify-self: start; margin-top: -8px; }
+  .log:not(:empty) + .log-toggle { display: inline-flex; }
+  .win:not(.log-open) .inner > .log { min-height: 0; }
+  .win:not(.log-open) .log li:not(.last) { display: none; }     /* collapsed: only the current event */
+  .scn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .scn > span { grid-column: 1 / -1; }
+  .scn > .chip { text-align: center; }
   .day { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
   .day::before { display: none; }
   .map-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
@@ -399,6 +412,12 @@ html:not(.js) .win { display: none; }
 }
 @media (max-width: 640px) {
   .legend { display: block; }
+  .scn { grid-template-columns: 1fr; }
+  .win > header { box-sizing: border-box; min-height: 46px; }   /* two-line title even before the longer status appears: no shift during playback */
+  .scn > .chip { justify-content: flex-start; text-align: left; }
+  .figcol { display: flex; flex-direction: column; } .figcol > #fig { order: 0; } .figcol > .leg-toggle { order: 1; align-self: flex-start; margin-top: 8px; } .figcol > .legend { order: 2; }
+  .legend:not([hidden]) + .leg-toggle { display: inline-flex; }
+  .figcol:not(.leg-open) > .legend { display: none; }          /* compact legend collapsed by default */
   .day { grid-template-columns: 1fr; row-gap: 0; }
   .day li { padding: 0 0 28px 28px; border-left: 2px solid var(--violet); }
   .day li:last-child { border-left-color: var(--pink); padding-bottom: 0; }
