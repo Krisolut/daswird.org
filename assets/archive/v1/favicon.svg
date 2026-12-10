@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32" role="img" aria-label="VISJAR">
+<title>VISJAR</title>
+<defs>
+<linearGradient id="vj-g" x1="16" y1="12" x2="104" y2="108" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7C3AED"></stop><stop offset="0.55" stop-color="#C13BEF"></stop><stop offset="1" stop-color="#FF4FA3"></stop></linearGradient>
+<radialGradient id="vj-c"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="0.45" stop-color="#FF9AD0"></stop><stop offset="1" stop-color="#FF4FA3"></stop></radialGradient>
+</defs>
+<g>
+<g fill="none" stroke="url(#vj-g)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M60 12 L101.57 36 L101.57 84 L60 108 L18.43 84 L18.43 36 Z" stroke-width="9" stroke-dasharray="26 22" stroke-dashoffset="-11"/>
+<path d="M34.02 45 L60 90 L85.98 45" stroke-width="9"/>
+</g>
+<circle cx="60" cy="60" r="8" fill="url(#vj-c)"/>
+</g>
+</svg>
