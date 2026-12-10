@@ -61,7 +61,7 @@ Run from anywhere; paths are resolved relative to this folder.
   `VDQA_PLAYWRIGHT=<dir>` and `PLAYWRIGHT_BROWSERS_PATH=<dir>/browsers`. `--touch` = touch input + mobile flag.
   This is Playwright's WebKit port on Windows (not Apple's iOS Safari): it covers WebKit's Web Animations and
   rendering code, but not iOS-specific behaviour. It does not replace the manual iPhone check.
-- Design lint (impeccable, `.impeccable/config.json`) excludes the archived v1 pages and assets on
+- Design lint (impeccable; its config lives in the local, untracked `.impeccable/` folder, which is not published) excludes the archived v1 pages and assets on
   purpose: they are historical records and must keep their original look. The technical checks above
   still cover them.
 
