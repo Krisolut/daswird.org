@@ -57,7 +57,13 @@ window.VDGeom = (function () {
     var snap = [].slice.call(svg.querySelectorAll('g.seg, circle.node, circle.core')).map(function (e) { return tf(e) + '/' + (+getComputedStyle(e).opacity).toFixed(2); })
       .concat([].slice.call(svg.querySelectorAll('text')).map(function (t) { return (+getComputedStyle(t).opacity).toFixed(1); }))
       .concat([].slice.call(svg.querySelectorAll('.ext, .tool, .req')).map(function (g) { return (+getComputedStyle(g).opacity).toFixed(1); })).join(' ');
-    var r = stop(); r.snap = snap; r.path = path; r.scenario = sc; r.mode = window.studyFig.state.mode; r.current = window.studyFig.current;
+    // module activation: at the approval gate / end of a flow the drawn architecture links (strokeDashoffset 0)
+    // must be exactly the modules of the selected scenario (assistant, knowledge[, security]) – PRE-FIX WebKit
+    // left links undrawn/drawn because commitStyles() wrote pre-animation values.
+    var links = [].slice.call(svg.querySelectorAll('line.link')).filter(function (l) { return !l.closest('.ext, .tool, .req'); }), drawn = links.map(function (l, i) { return parseFloat(getComputedStyle(l).strokeDashoffset) < 0.5 ? i : -1; }).filter(function (i) { return i >= 0; });
+    var wantLinks = window.studyFig.state.mode === 'await' ? (sc === 0 ? [0, 1, 2] : [0, 2]) : null;   // after 'done' the figure returns to the identity
+    var linksOk = wantLinks == null ? null : drawn.join() === wantLinks.join();
+    var r = stop(); r.links = drawn.join(); r.linksOk = linksOk; r.snap = snap; r.path = path; r.scenario = sc; r.mode = window.studyFig.state.mode; r.current = window.studyFig.current;
     r.pressed = chips.findIndex(function (c) { return c.getAttribute('aria-pressed') === 'true'; });
     if (r.current !== sc || r.pressed !== sc) r.scenarioMismatch = true;
     return r;

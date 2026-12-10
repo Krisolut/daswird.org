@@ -1,21 +1,26 @@
 // QA runner (AP5): runs the existing in-page QA tools in locally installed browsers, without extra
 // dependencies (Node >= 22: built-in WebSocket). Chrome via CDP, Firefox via WebDriver BiDi.
+// WebKit (V2.0.1) via Playwright's WebKit build, which is NOT a dependency of this repository:
+// install Playwright + `playwright install webkit` in a directory OUTSIDE the repo and point
+// VDQA_PLAYWRIGHT at it (and PLAYWRIGHT_BROWSERS_PATH at its browser cache). See tools/README.md.
 //
-//   node tools/qa/runner.mjs --browser chrome|firefox [--reduce] --jobs jobs.json [--out result.json]
+//   node tools/qa/runner.mjs --browser chrome|firefox|webkit [--reduce] [--touch] --jobs jobs.json [--out result.json]
 //
 // jobs.json: [{ "name": "...", "url": "http://127.0.0.1:8787/what-is-visjar/?qa", "width": 390,
 //              "height": 844, "scripts": ["collide", "scenarios"], "expr": "VDScenarios.check()" }]
 // --reduce sets the browser's native prefers-reduced-motion (Chrome: media emulation, Firefox:
 // ui.prefersReducedMotion pref), so CSS and JS both see it. Each result lists console errors,
-// uncaught exceptions and failed or >= 400 requests seen during that job.
+// uncaught exceptions and failed or >= 400 requests seen during that job. --touch (webkit only) adds
+// touch input + a mobile viewport flag, closer to a phone than a narrow desktop window.
 // Serve the site first (e.g. python -m http.server 8787 --bind 127.0.0.1).
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true); };
-const browser = arg('browser', 'chrome'), reduce = !!arg('reduce', false);
+const browser = arg('browser', 'chrome'), reduce = !!arg('reduce', false), touch = !!arg('touch', false);
 const jobs = JSON.parse(readFileSync(arg('jobs'), 'utf8')), out = arg('out', null);
 const EXE = {
   chrome: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -117,7 +122,32 @@ async function firefox() {
   c.close(); await sleep(500); p.kill(); return results;
 }
 
-const results = await (browser === 'firefox' ? firefox() : chrome());
+async function webkit() {
+  const dir = process.env.VDQA_PLAYWRIGHT;
+  if (!dir) throw new Error('VDQA_PLAYWRIGHT is not set (directory with a local Playwright install, outside this repo)');
+  const { webkit: wk } = await import(pathToFileURL(join(dir, 'node_modules', 'playwright', 'index.mjs')).href);
+  const b = await wk.launch();
+  const ua = 'WebKit ' + b.version();
+  const results = [];
+  for (const j of jobs) {
+    const w = j.width || 1440, h = j.height || 900;
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: reduce ? 'reduce' : 'no-preference', hasTouch: touch, isMobile: touch });
+    const pg = await ctx.newPage(); const issues = [];
+    pg.on('pageerror', e => issues.push('exception: ' + (e.stack || e)));
+    pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') issues.push('console.' + m.type() + ': ' + m.text()); });
+    pg.on('requestfailed', r => issues.push('request failed: ' + (r.failure() || {}).errorText + ' ' + r.url()));
+    pg.on('response', r => { if (r.status() >= 400) issues.push('HTTP ' + r.status() + ' ' + r.url()); });
+    await pg.goto(j.url, { waitUntil: 'load' }); await sleep(800);
+    await pg.evaluate(inject(j.scripts));
+    const res = JSON.parse(await pg.evaluate(wrap(j.expr || '1')));
+    results.push({ name: j.name, browser: ua, reduce, width: j.width, result: res, issues });
+    console.error(`[${ua}] ${j.name}: done`);
+    await ctx.close();
+  }
+  await b.close(); return results;
+}
+
+const results = await (browser === 'firefox' ? firefox() : browser === 'webkit' ? webkit() : chrome());
 await sleep(500); try { rmSync(profile, { recursive: true, force: true }); } catch (e) {}
 const txt = JSON.stringify(results, null, 1);
 if (out) writeFileSync(out, txt); else console.log(txt);

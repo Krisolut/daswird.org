@@ -54,6 +54,13 @@ Run from anywhere; paths are resolved relative to this folder.
   [--reduce] --jobs jobs.json [--out result.json]`; `--reduce` sets the browser's native
   `prefers-reduced-motion`. Each result lists console errors, exceptions and failed requests. Serve the site
   first. Browser emulation of widths is not a physical-device test.
+  **WebKit (V2.0.1):** `--browser webkit [--touch] [--reduce]` uses Playwright's WebKit build. Playwright is a
+  local development tool, **not** a dependency of this repository (no `package.json`, nothing is deployed).
+  Setup, outside the repo: `mkdir <dir> && cd <dir> && npm init -y && npm i -D playwright &&
+  PLAYWRIGHT_BROWSERS_PATH=<dir>/browsers npx playwright install webkit`; then run the runner with
+  `VDQA_PLAYWRIGHT=<dir>` and `PLAYWRIGHT_BROWSERS_PATH=<dir>/browsers`. `--touch` = touch input + mobile flag.
+  This is Playwright's WebKit port on Windows (not Apple's iOS Safari): it covers WebKit's Web Animations and
+  rendering code, but not iOS-specific behaviour. It does not replace the manual iPhone check.
 - Design lint (impeccable, `.impeccable/config.json`) excludes the archived v1 pages and assets on
   purpose: they are historical records and must keep their original look. The technical checks above
   still cover them.
