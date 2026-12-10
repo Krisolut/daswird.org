@@ -2,7 +2,19 @@
 
 # daswird.org · VISJAR
 
-[daswird.org](https://daswird.org/) ist die Website von **VISJAR**, einem unabhängigen, experimentellen und nichtkommerziellen Projekt. Die Idee ist ein modularer KI-Assistent nach dem Local-first-Prinzip, bei dem du über deine Daten und die Aktionen des Assistenten entscheidest.
+*Complexity by design. Simplicity by experience.*
+
+[daswird.org](https://daswird.org/) ist die offizielle Website von **VISJAR**, einem unabhängigen, experimentellen und nichtkommerziellen Entwicklungsprojekt.
+
+VISJAR verfolgt die Vision einer modularen, KI-gestützten Arbeitsumgebung nach dem Local-first-Prinzip. Wissen, Werkzeuge und intelligente Assistenz sollen in einer gemeinsamen Umgebung zusammengeführt werden, während die Kontrolle über Daten, Entscheidungen und ausgeführte Aktionen beim Menschen bleibt.
+
+## Grundprinzipien
+
+- **Local-first:** Lokale Verarbeitung und Datenhaltung, wo immer sinnvoll und möglich.
+- **Digitale Souveränität:** Möglichst geringe Abhängigkeit von einzelnen Anbietern.
+- **Modularität:** Erweiterbare und unabhängig nutzbare Komponenten.
+- **Human Control:** Nachvollziehbare Entscheidungen und kontrollierte Agentenaktionen.
+- **Einfachheit:** Technische Komplexität soll nicht auf die Benutzeroberfläche übertragen werden.
 
 ## Website
 
@@ -11,13 +23,19 @@
 | Startseite | [daswird.org/de](https://daswird.org/de/) | [daswird.org](https://daswird.org/) |
 | Erklärseite | [Was ist VISJAR?](https://daswird.org/de/was-ist-visjar/) | [What is VISJAR?](https://daswird.org/what-is-visjar/) |
 
-Die Erklärseite zeigt das geplante Zusammenspiel der Module in einem animierten Orbit. Die dargestellten Abläufe veranschaulichen das Konzept für die Entwicklung von VISJAR.
+Die Erklärseite veranschaulicht das geplante Zusammenspiel der Module anhand interaktiver Visualisierungen und ausgewählter Anwendungsszenarien.
 
-Im lokalen Website-Refinement `explainer-refinement` entstehen ein Archiv der ersten Erklärseiten-Version, lokal eingebundene Space-Grotesk-Schriften und interaktive Visualisierungen der Systemidee und ausgewählter Szenarien.
+## Entwicklungsstand
+
+VISJAR befindet sich in aktiver Konzeption und Entwicklung. Die auf der Website dargestellten Funktionen und Abläufe illustrieren die angestrebte Systemarchitektur und stellen nicht zwangsläufig bereits implementierte Funktionen dar.
+
+Dieses Repository enthält die öffentliche Projektwebsite, nicht die eigentliche VISJAR-Anwendung.
 
 ## Lokal ansehen
 
-Die Website auf `main` besteht aus statischem HTML, CSS und JavaScript und wird über GitHub Pages ausgeliefert. Im Repository-Ordner genügt Python 3 für die Vorschau:
+Die Website besteht aus statischem HTML, CSS und JavaScript und wird über GitHub Pages ausgeliefert.
+
+Für eine lokale Vorschau genügt Python 3. Im Repository-Ordner:
 
 ```sh
 python -m http.server 8787 --bind 127.0.0.1
@@ -27,4 +45,6 @@ python -m http.server 8787 --bind 127.0.0.1
 
 ## Open-Source-Perspektive
 
-Für VISJAR ist eine Open-Source-Veröffentlichung perspektivisch vorgesehen. Die Projektlizenz ist noch offen.
+Eine zukünftige Open-Source-Veröffentlichung von VISJAR ist vorgesehen. Die konkrete Lizenzierung befindet sich noch in Evaluierung.
+
+Die öffentliche Zugänglichkeit dieses Repositories stellt keine eigenständige Lizenzfreigabe dar.
