@@ -146,6 +146,8 @@
   "v1_h": "Website-Version 1",
   "v1_p": "Die erste Erklärseite, mit animiertem Modul-Orbit.",
   "v_note": "Archiviert werden nur größere gestalterische und inhaltliche Überarbeitungen, nicht jede kleine Änderung. Die Nummern der Website-Versionen sind unabhängig von den Versionen und Entwicklungsschritten von VISJAR selbst. Archivierte Versionen werden von Suchmaschinen nicht indexiert.",
+  "sim_static_h": "Simulation, Schritt für Schritt (statische Ansicht)",
+  "sim_static_legend": "Beschriftungen",
   "js": {
     "scene": {
       "today": "heute · verstreut",

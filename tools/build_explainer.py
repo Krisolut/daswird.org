@@ -9,6 +9,8 @@ The script refuses to build if the two text files do not have exactly the same k
 is left unfilled. Archived website versions are NOT built here (see tools/archive/).
 """
 import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import static_figures as SF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -24,6 +26,19 @@ TEMPLATES = {  # template: {lang: (output path, asset root, home link)}
     },
 }
 PH = re.compile(r"\{\{(\w+)\}\}")
+COMPUTED = {"logo_svg", "sim_static_svg", "sim_legend", "sim_steps"}   # derived from the text files, see computed()
+STEPS = ["identity", "deconstruction", "architecture", "function", "request", "plan", "knowledge", "model", "gate", "approved", "result"]
+
+
+def computed(js):
+    m = js["modules"]
+    L = {"inner": [m["a"], m["s"], m["k"]], "outer": [m[k] for k in "ADIOMG"], "ext": js["ext"], "req": js["req"], "gate": js["gate"]}
+    return {
+        "logo_svg": SF.logo_svg(),
+        "sim_static_svg": SF.function_svg(L),
+        "sim_legend": SF.legend(L),
+        "sim_steps": "".join("<li>%s</li>" % js["log"][k] for k in STEPS),
+    }
 
 
 def shape(v):
@@ -58,7 +73,7 @@ def build():
     problems = diff(shape(text["en"]), shape(text["de"]))
     if problems:
         sys.exit("EN/DE text files differ in structure:\n  " + "\n  ".join(problems))
-    used = set(PH.findall("".join(tpls.values()))) - {"root", "home", "js"}
+    used = set(PH.findall("".join(tpls.values()))) - {"root", "home", "js"} - COMPUTED
     unused = set(text["en"]) - used - {"js"}
     missing = used - set(text["en"])
     if missing or unused:
@@ -71,6 +86,7 @@ def build():
             js = json.dumps(t.pop("js"), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
             vals = {k: v.replace("{{root}}", root) for k, v in t.items()}
             vals.update(root=root, home=home, js=js)
+            vals.update(computed(text[lang]["js"]))
             html = PH.sub(lambda m: vals[m.group(1)], tpls[name])
             left = PH.findall(html)
             if left:

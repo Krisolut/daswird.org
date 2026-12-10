@@ -1,6 +1,7 @@
 """Website v1 archive – reproducible snapshot of the explainer as published in production.
 
-    python tools/archive/v1/make_archive.py
+    python tools/archive/v1/make_archive.py            # (re)write the archive
+    python tools/archive/v1/make_archive.py --verify   # exit 1 if committed archive differs
 
 Baseline: production branch `main` at 88683ba (explainer content last changed in 08161ff,
 published 2026-12-09). Pages and every asset they use are read straight from that commit
@@ -89,6 +90,16 @@ def main():
         sys.exit("generator does not reproduce the baseline – archive not written")
 
     adir = os.path.join(ROOT, "assets", "archive", "v1")
+    if "--verify" in sys.argv:                                 # historical integrity check, writes nothing
+        bad = [n for src, n in ASSETS.items() if not os.path.exists(os.path.join(adir, n)) or open(os.path.join(adir, n), "rb").read() != git(src, binary=True)]
+        for lang, html, path in (("en", en, "what-is-visjar/v1/index.html"), ("de", de, "de/was-ist-visjar/v1/index.html")):
+            full = os.path.join(ROOT, path)
+            if not os.path.exists(full) or open(full, encoding="utf-8").read().replace("\r\n", "\n") != archive_page(html, lang):
+                bad.append(path)
+        if bad:
+            sys.exit("archive v1 differs from baseline %s: %s" % (COMMIT, ", ".join(bad)))
+        print("archive v1 intact: 2 pages + %d assets match baseline %s" % (len(ASSETS), COMMIT))
+        return
     os.makedirs(adir, exist_ok=True)
     for src, name in ASSETS.items():
         data = git(src, binary=True)

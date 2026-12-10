@@ -180,8 +180,10 @@
     mode('idle');
     if (/[?&]qa\b/.test(location.search)) window.studyFig = fig;   // QA only: collision check (.concept/studies/collide.js)
     runBtn.addEventListener('click', function () { fig.run(); });
-    approve.addEventListener('click', function () { fig.decide(true); });
-    reject.addEventListener('click', function () { fig.decide(false); });
+    // the decision buttons disable themselves; keep keyboard focus inside the simulation (AP2)
+    function decideKeepFocus(ok) { var had = document.activeElement === approve || document.activeElement === reject; fig.decide(ok); if (had) runBtn.focus(); }
+    approve.addEventListener('click', function () { decideKeepFocus(true); });
+    reject.addEventListener('click', function () { decideKeepFocus(false); });
     if (!reduce && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fig.run(); } }, { threshold: .5 });
       io.observe(host);

@@ -16,8 +16,24 @@ Run from anywhere; paths are resolved relative to this folder.
 - One template per page type, one text file per language. Edit the JSON/template, never the generated HTML.
 - `python tools/build_explainer.py --check` fails if EN and DE differ in structure, if a key is missing
   or unused, or if the committed pages are not what the sources produce.
+- `static_figures.py` (imported by the build) draws the no-JavaScript fallbacks from the same geometry
+  as the live figure: the full VISJAR mark in the hero and the simulation in its "function" state, plus
+  the legend and the list of simulated steps (from `js.log`).
 - Texts used by JavaScript (simulation log, labels, states) live under `"js"` in the JSON and are
   embedded in the page as `<script type="application/json" id="i18n">`.
+
+## Checks
+
+- `python tools/check_site.py` – technical checks for all six explainer pages, including the archived v1
+  pages: local links and assets, tag balance, duplicate ids, id references (aria-*, for), external
+  runtime resources, inline handlers, `target=_blank` hygiene, `lang`, `alt`, button names, `noindex`
+  on archive pages, plus `build_explainer.py --check` and `archive/v1/make_archive.py --verify`.
+- `qa/collide.js` – label collision test for the simulation figure (browser). Open a page with `?qa`,
+  load the script, run `await VDCollide.check()` (≈ 76 s: full run, approval, phase jumps, rapid and
+  interrupted transitions; samples every 25 ms).
+- Design lint (impeccable, `.impeccable/config.json`) excludes the archived v1 pages and assets on
+  purpose: they are historical records and must keep their original look. The technical checks above
+  still cover them.
 
 ## Archived website versions
 

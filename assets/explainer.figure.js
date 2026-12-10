@@ -117,9 +117,20 @@
     var lbReq = label(L.req, 'R', [REQ[0] - 2, REQ[1] - 9], 'start', 0);
     var lbGate = label(L.gate, '!', [EXT[0] + 9, EXT[1] + 11], 'start', 0, 6);   // beside the integration, clear of the segments
     lbExt.classList.add('opt'); lbReq.classList.add('opt'); lbGate.classList.add('warn');
+    // compact-mode legend: only the entries whose labels are visible in the current phase (AP2)
+    var legEls = [];
     if (opt.legendEl) {
-      opt.legendEl.innerHTML = legend.map(function (t, i) { return '<li><b>' + (i + 1) + '</b>' + t + '</li>'; }).join('') +
-        '<li><b>R</b>' + L.req + '</li><li><b>E</b>' + L.ext + '</li><li><b>!</b>' + L.gate + '</li>';
+      legend.concat([L.req, L.ext, L.gate]).forEach(function (t, i) {
+        var li = document.createElement('li'), b = document.createElement('b');
+        b.textContent = i < 9 ? String(i + 1) : ['R', 'E', '!'][i - 9];
+        li.appendChild(b); li.appendChild(document.createTextNode(t)); li.hidden = true;
+        opt.legendEl.appendChild(li); legEls.push(li);
+      });
+    }
+    function setLegend(arch, fn, gate) {
+      if (!opt.legendEl) return;
+      legEls.forEach(function (li, i) { li.hidden = !(i < 9 ? arch : i < 11 ? fn : gate); });
+      opt.legendEl.hidden = !arch;
     }
 
     /* ---------- live logo overlay (identity) ---------- */
@@ -181,6 +192,7 @@
         else if (!moving) tw(t, { opacity: 0 }, 120);
       });
       if (id0) tw(live, { opacity: 1 }, 380, pre + (moving ? D : 0));
+      setLegend(arch, fn, false);
       labelsOn = arch; liveOn = id0; lastGroup = group(n);
     }
 
@@ -240,6 +252,7 @@
       }
       if (s.gate) {
         gateBar.classList.add('blink'); tw(lbGate, { opacity: 1 }, 200);
+        setLegend(true, true, true);
         setMode('await');
         return new Promise(function () {});                  // continued by decide()
       }
@@ -278,6 +291,7 @@
       decide: function (yes) {
         if (st.mode !== 'await') return;
         gateBar.classList.remove('blink'); tw(lbGate, { opacity: 0 }, 200);
+        setLegend(true, true, false);
         st.branch = yes ? 'approve' : 'reject';
         var last = st.queue[st.queue.length - 1];
         st.queue = st.queue.slice(0, st.pos + 1).concat(q(BRANCH[st.branch], st.branch[0]), [last]);

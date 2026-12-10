@@ -77,7 +77,7 @@ footer a:hover { color: var(--text); }
 .hero .mark::before { content: ""; position: absolute; inset: -14%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(193, 59, 239, .24) 0, rgba(124, 58, 237, .10) 38%, transparent 66%); }
 .hero .mark > svg, .hero .mark > img { position: relative; display: block; width: 100% !important; height: 100% !important; }
-.js .hero .mark > img.nojs-mark { display: none; }
+.js .hero .mark > .nojs-mark { display: none; }
 .hero .copy { margin-top: 40px; }
 .slashes { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 28px 0 0; font: 13px/1.6 var(--mono); color: var(--text); }
 .slashes li + li::before { content: "/"; color: var(--pink); margin: 0 12px; }
@@ -194,10 +194,15 @@ html:not(.js) .win { display: none; }
 .state[data-mode="suspended"] { border-style: dashed; }
 .state[data-mode="await"] { background: var(--pink); color: var(--bg); border-color: var(--pink); }
 .state[data-mode="done"] { color: var(--text); border-color: var(--violet-t); }
-.win .inner { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); }
-.win .figcol { padding: 12px 18px 18px; border-right: 1px solid var(--win-line); }
-.win .side { padding: 22px 24px 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-.log { align-self: stretch; font: 13px/1.7 var(--mono); color: var(--text-2); min-height: calc(10 * 1.7em); font-variant-numeric: tabular-nums; }
+.win .inner { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); grid-template-rows: auto auto auto auto auto 1fr; row-gap: 18px; }
+.win .figcol { grid-column: 1; grid-row: 1 / 7; padding: 12px 18px 18px; border-right: 1px solid var(--win-line); }
+.win .inner > :not(.figcol) { grid-column: 2; margin: 0 24px; }
+.win .inner > .log { grid-row: 1; margin-top: 22px; }
+.win .inner > .run { grid-row: 2; justify-self: start; }
+.win .inner > .decision { grid-row: 3; }
+.win .inner > .chips { grid-row: 4; }
+.win .inner > .simnote { grid-row: 5; margin-bottom: 24px; }
+.log { font: 13px/1.7 var(--mono); color: var(--text-2); min-height: calc(10 * 1.7em); font-variant-numeric: tabular-nums; }
 .log li { display: grid; grid-template-columns: 7.5ch minmax(0, 1fr); column-gap: 1.5ch; }
 .log li .t { color: var(--muted); text-align: right; }
 .log li.last { color: var(--pink-t); }
@@ -220,8 +225,17 @@ html:not(.js) .win { display: none; }
 .chip:hover { color: var(--text); border-color: var(--ctl-line); }
 .chip:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 .chip[aria-pressed="true"] { color: var(--text); border-color: var(--pink); }
+.legend[hidden], .legend li[hidden] { display: none !important; }
 .legend { display: none; margin: 10px 0 0; columns: 2; column-gap: 18px; font: 12px/1.8 var(--mono); color: var(--text-2); }
 .legend b { display: inline-block; width: 2.4ch; color: var(--pink-t); font-weight: 400; }
+
+/* no-JS fallback for the simulation: static 'function' figure + the steps as a list (AP2) */
+.sim-static { grid-column: 3 / span 10; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; margin-top: 56px; align-items: center; }
+.js .sim-static { display: none; }
+.sim-static-h { margin: 0 0 12px; font: 600 21px var(--display); color: var(--text); }
+.legend.static { display: block; margin: 0 0 16px; }      /* static figure uses compact numbers at most widths */
+.steps { list-style: decimal; padding-left: 2.6ch; margin: 0 0 20px; font: 13px/1.7 var(--mono); color: var(--text-2); }
+.steps li::marker { color: var(--muted); }
 
 /* figure */
 .vd-host { position: relative; container-type: inline-size; }
@@ -294,8 +308,14 @@ html:not(.js) .win { display: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
-  .win .inner { grid-template-columns: 1fr; } .win .figcol { border-right: 0; border-bottom: 1px solid var(--win-line); }
-  .log { min-height: calc(6 * 1.7em); }
+  /* stacked simulation (AP2): visualization → primary control → compact log → decision → phases */
+  .win .inner { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 16px; padding-bottom: 20px; }
+  .win .figcol { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--win-line); padding-bottom: 14px; }
+  .win .inner > :not(.figcol) { grid-column: 1; grid-row: auto; margin: 0 18px; }
+  .win .inner > .log { margin-top: 0; min-height: 0; }
+  .win .inner > .log:not(:empty) { min-height: calc(6 * 1.7em); }
+  .log li:nth-last-child(n+7) { display: none; }             /* last six events on small screens */
+  .win .inner > .simnote { margin-bottom: 0; }
   .day { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
   .day::before { display: none; }
   .map-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
@@ -304,7 +324,8 @@ html:not(.js) .win { display: none; }
 @media (max-width: 900px) {
   .g, .bar { padding: 0 20px; }
   .g { grid-template-columns: 1fr; }
-  .m, .head, .tt, .day, .ux, .pr, .path, .win, .map, .note.wide, .vision .big, .vision-copy, .vlist { grid-column: 1; }
+  .m, .head, .tt, .day, .ux, .pr, .path, .win, .map, .note.wide, .vision .big, .vision-copy, .vlist, .sim-static { grid-column: 1; }
+  .sim-static { grid-template-columns: 1fr; gap: 20px; margin-top: 36px; }
   .m { padding: 0 0 10px; flex-direction: row; flex-wrap: wrap; gap: 4px 12px; } .m b { font-size: 12px; } .m .st { margin: 0; }
   section { padding: 72px 0; }
   .hero { padding: 24px 0 64px; }
@@ -325,6 +346,14 @@ html:not(.js) .win { display: none; }
   .win, .day, .map { margin-top: 36px; }
   .note.wide { margin-top: 28px; }
   .vision { padding: 88px 0 96px; }
+}
+/* touch targets ≥ 44 × 44 CSS px on touch screens and small viewports (AP2) */
+@media (pointer: coarse), (max-width: 900px) {
+  .btn, .chip, .switch button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .chip { box-sizing: border-box; min-width: 44px; padding: 4px 12px; }
+  .btn { box-sizing: border-box; }
+  .lang a, .lang span { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .lang { gap: 0; }
 }
 @media (max-width: 640px) {
   .legend { display: block; }

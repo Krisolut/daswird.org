@@ -1,0 +1,2 @@
+# Impeccable hook session cache (absolute local paths, per machine)
+.impeccable/hook.cache.json

@@ -146,6 +146,8 @@
   "v1_h": "Website version 1",
   "v1_p": "The first explainer page, with an animated module orbit.",
   "v_note": "Only major visual and conceptual revisions are archived, not every small update. Website version numbers are independent of VISJAR's own versions and development milestones. Archived versions are not indexed by search engines.",
+  "sim_static_h": "Simulation, step by step (static view)",
+  "sim_static_legend": "Labels",
   "js": {
     "scene": {
       "today": "today · scattered",
