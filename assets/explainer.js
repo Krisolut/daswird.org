@@ -12,9 +12,10 @@
   function mk(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
   function pauseOffscreen(el) { if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { el.classList.toggle('paused', !es[0].isIntersecting); }).observe(el); }
   function settle(e, to, o) {                                // interruptible tween, keeps the reached state
-    e.getAnimations().forEach(function (a) { try { a.commitStyles(); } catch (x) {} a.cancel(); });
+    var from = {}, cs = getComputedStyle(e); for (var k2 in to) from[k2] = cs[k2];   // WEB-BUG-003: freeze the reached state
+    e.getAnimations().forEach(function (a) { a.cancel(); });                          // without relying on commitStyles()
+    for (var k3 in from) e.style[k3] = from[k3];
     if (reduce || !o) { for (var k in to) e.style[k] = to[k]; return; }
-    var from = {}, cs = getComputedStyle(e); for (var k2 in to) from[k2] = cs[k2];
     var a = e.animate([from, to], Object.assign({ fill: 'forwards' }, o));
     a.finished.then(function () { for (var k in to) e.style[k] = to[k]; a.cancel(); }, function () {});
   }

@@ -44,6 +44,11 @@ Run from anywhere; paths are resolved relative to this folder.
   rapid index selection (aria-expanded, highlighted parts and lines, context text, sim link) and the
   "play as simulation" link (scenario, scroll, focus). `collide.js` also covers scenario runs and
   rapid scenario switching since AP4.
+- `qa/geom.js` – geometry/label synchronisation (WEB-BUG-003): `await VDGeom.check({ path, scenario })`,
+  `path` = `direct` | `index` | `interrupt` | `rapid` | `rapidDirect`. On every frame in which a module label
+  is visible, all six segments must share one offset (not the logo position) and no logo line may be
+  visible. Returns frame counts, violations and a state snapshot (`snap`) to compare entry paths.
+  Checks intermediate states; the other tools measure collisions, flow order and final states.
 - `qa/runner.mjs` – runs the in-page QA tools in locally installed browsers without extra dependencies
   (Node ≥ 22): Chrome via CDP, Firefox via WebDriver BiDi. `node tools/qa/runner.mjs --browser chrome|firefox
   [--reduce] --jobs jobs.json [--out result.json]`; `--reduce` sets the browser's native
