@@ -95,6 +95,7 @@
   "f_t_p": "Calendar and projects",
   "f_ai_h": "The right AI",
   "f_ai_p": "Local, or external if you approve it",
+  "sim_intro": "Explore three interactive examples of how VISJAR could work.",
   "sim_title": "simulation",
   "sim_log_label": "Simulated event log",
   "sim_log_empty": "idle · press “Run simulation” to start",
