@@ -23,6 +23,7 @@
   var hm = $('heroMark');
   if (VA && hm) {
     var hero = VA.mount(hm, { size: 360, initial: 'idle', glow: false, prefix: 'xh' });
+    var hs = hm.querySelector('svg'); if (hs) hs.setAttribute('aria-hidden', 'true');   // AP5: the container carries the localized name
     if (!reduce) hero.trigger('startup');
     pauseOffscreen(hm);
   }
@@ -95,6 +96,21 @@
       }
     }
     set('today', false);
+    // AP5 (AP3-R01): reserve the taller of both text states, so switching never moves the scene or the
+    // rest of the page. Measured synchronously (no paint in between), again on resize and font load.
+    var itemsEl = tt.querySelector('.items');
+    function reserve() {
+      if (!itemsEl) return;
+      var was = tt.classList.contains('tomorrow');
+      itemsEl.style.minHeight = '';
+      tt.classList.toggle('tomorrow', false); var h1 = itemsEl.offsetHeight;
+      tt.classList.toggle('tomorrow', true); var h2 = itemsEl.offsetHeight;
+      tt.classList.toggle('tomorrow', was);
+      itemsEl.style.minHeight = Math.max(h1, h2) + 'px';
+    }
+    reserve();
+    var rsT = 0; window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(reserve, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve);
     var btns = document.querySelectorAll('.switch button');
     Array.prototype.forEach.call(btns, function (b) {
       b.addEventListener('click', function () {

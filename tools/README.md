@@ -33,7 +33,10 @@ Run from anywhere; paths are resolved relative to this folder.
   interrupted transitions, AP4 scenario runs and switching; samples every 25 ms).
 - `qa/scene.js` – Today/Tomorrow sequence test (browser): `await VDScene.check()` (≈ 45 s) toggles at
   30 ms – 2.6 s intervals and reports state conflicts, per-frame jumps vs. a clean baseline and the
-  settled end state.
+  settled end state. Fragment motion is measured scene-relative (relative to the scene SVG) in every
+  language and width; page-level layout shifts from text changes are reported separately under `layout`
+  (scene drift in document coordinates, plus Layout Instability API entries where the browser has it –
+  Chromium only). Finding AP3-R01.
 - `qa/scenarios.js` – AP4 example scenarios and use-case index (browser, `?qa`): `await VDScenarios.check()`
   (≈ 80 s). Per scenario (notes · current sources approve/reject · appointment approve/reject): chooser
   and brief state, decision panel, the correct gate blinking, channel visibility, log without duplicates,
@@ -41,9 +44,25 @@ Run from anywhere; paths are resolved relative to this folder.
   rapid index selection (aria-expanded, highlighted parts and lines, context text, sim link) and the
   "play as simulation" link (scenario, scroll, focus). `collide.js` also covers scenario runs and
   rapid scenario switching since AP4.
+- `qa/runner.mjs` – runs the in-page QA tools in locally installed browsers without extra dependencies
+  (Node ≥ 22): Chrome via CDP, Firefox via WebDriver BiDi. `node tools/qa/runner.mjs --browser chrome|firefox
+  [--reduce] --jobs jobs.json [--out result.json]`; `--reduce` sets the browser's native
+  `prefers-reduced-motion`. Each result lists console errors, exceptions and failed requests. Serve the site
+  first. Browser emulation of widths is not a physical-device test.
 - Design lint (impeccable, `.impeccable/config.json`) excludes the archived v1 pages and assets on
   purpose: they are historical records and must keep their original look. The technical checks above
   still cover them.
+
+## Social preview images
+
+`og/template.html` renders the Open Graph images (1200×630). Explainer images for website version 2 are
+`og/og-visjar-v2-en.png` and `og/og-visjar-v2-de.png` (new file names, so platforms do not reuse cached v1
+previews). They load Space Grotesk from `assets/fonts`, so render over http:
+
+    chrome --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=4000 --screenshot=og/og-visjar-v2-en.png "http://127.0.0.1:8787/og/template.html?v=en"
+
+`og-home.png` belongs to the landing page and was not re-rendered. `og-visjar-en/de.png` are the v1 images;
+the archived v1 pages use their frozen copies in `assets/archive/v1/`.
 
 ## Archived website versions
 

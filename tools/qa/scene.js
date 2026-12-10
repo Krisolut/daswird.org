@@ -6,7 +6,11 @@
  *      (Today selected but core active / stage 4; core active before connections exist)
  *  - maxStepPx vs baselineMaxStepPx: largest per-frame jump of any fragment (interruptions must continue from the
  *      reached position, so this stays small; a reset to a start position would show as a jump)
- *  - final: after each settle, fragments/lines/core/ambient match the selected state exactly. */
+ *  - final: after each settle, fragments/lines/core/ambient match the selected state exactly.
+ * Measurement (AP5, finding AP3-R01): fragment motion is measured scene-relative (relative to the
+ * scene SVG's own box) in every language and width. Page-level layout shifts caused by text changes
+ * are reported separately under `layout`: drift of the scene box in document coordinates, and
+ * Layout Instability API entries (Chromium only; `null` elsewhere) with and without recent input. */
 (function () {
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function btn(s) { return document.querySelector('.switch [data-s="' + s + '"]'); }
@@ -33,6 +37,15 @@
     if (btn('today').getAttribute('aria-pressed') !== 'true') { btn('today').click(); await sleep(1500); }
     var svg = document.getElementById('scene'), frags = svg.querySelectorAll('.frag');
     var prev = null, maxStep = 0, conflicts = {}, frames = 0, stop = false;
+    var box0 = svg.getBoundingClientRect(), x0 = box0.x + scrollX, y0 = box0.y + scrollY, drift = 0;
+    var ls = { entries: 0, sum: 0, withoutRecentInput: 0, sumWithoutRecentInput: 0, max: 0 }, po = null;
+    try {
+      po = new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) {
+        ls.entries++; ls.sum += e.value; ls.max = Math.max(ls.max, e.value);
+        if (!e.hadRecentInput) { ls.withoutRecentInput++; ls.sumWithoutRecentInput += e.value; }
+      }); });
+      po.observe({ type: 'layout-shift', buffered: false });
+    } catch (x) { ls = null; }
     function sample() {
       if (stop) return;
       frames++;
@@ -43,6 +56,7 @@
       if (active && stage < 4) conflicts.activeBeforeStage4 = (conflicts.activeBeforeStage4 || 0) + 1;
       if (stage === 4 && !lit) conflicts.activeWithoutConnections = (conflicts.activeWithoutConnections || 0) + 1;
       var o = svg.getBoundingClientRect();            // scene-local: ignores layout shifts of the text column
+      drift = Math.max(drift, Math.hypot(o.x + scrollX - x0, o.y + scrollY - y0));   // page-level shift, reported separately
       var pos = Array.prototype.map.call(frags, function (g) { var r = g.getBoundingClientRect(); return [r.x + r.width / 2 - o.x, r.y + r.height / 2 - o.y]; });
       if (prev) pos.forEach(function (p, i) { maxStep = Math.max(maxStep, Math.hypot(p[0] - prev[i][0], p[1] - prev[i][1])); });
       prev = pos; requestAnimationFrame(sample);
@@ -60,9 +74,11 @@
     }
     var last = btn('tomorrow').getAttribute('aria-pressed') === 'true' ? 'tomorrow' : 'today';
     await sleep(2600); finals.push(settleCheck(last));
-    stop = true;
+    stop = true; if (po) po.disconnect();
+    if (ls) ['sum', 'sumWithoutRecentInput', 'max'].forEach(function (k) { ls[k] = +ls[k].toFixed(4); });
     var r = svg.getBoundingClientRect();
-    return { width: innerWidth, sceneWidth: Math.round(r.width), frames: frames, conflicts: conflicts, baselineMaxStepPx: +baseline.toFixed(1), maxStepPx: +maxStep.toFixed(1), finals: finals };
+    return { width: innerWidth, sceneWidth: Math.round(r.width), frames: frames, conflicts: conflicts, baselineMaxStepPx: +baseline.toFixed(1), maxStepPx: +maxStep.toFixed(1), finals: finals,
+      layout: { sceneDriftPx: +drift.toFixed(1), layoutShift: ls } };
   }
   window.VDScene = { check: check, settleCheck: settleCheck };
 })();

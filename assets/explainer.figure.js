@@ -143,7 +143,7 @@
     }
 
     /* ---------- live logo overlay (identity) ---------- */
-    var live = document.createElement('div'); live.className = 'vd-live'; host.appendChild(live);
+    var live = document.createElement('div'); live.className = 'vd-live'; live.setAttribute('aria-hidden', 'true'); host.appendChild(live);   // AP5: decorative here; the shared mark's own label is German-only
     var box = 60 * S;                                         // overlay box matches the twin's logo exactly
     live.style.left = ((-box - VB[0]) / VB[2] * 100) + '%'; live.style.width = (2 * box / VB[2] * 100) + '%';
     live.style.top = ((-box - VB[1]) / VB[3] * 100) + '%'; live.style.height = (2 * box / VB[3] * 100) + '%';
