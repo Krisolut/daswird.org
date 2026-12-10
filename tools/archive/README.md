@@ -10,7 +10,7 @@ Archive major revisions only, not every small update.
 
 | Version | URLs | Baseline | Assets | Generator |
 |---|---|---|---|---|
-| v1 | `/what-is-visjar/v1/`, `/de/was-ist-visjar/v1/` | production `main` at `88683ba` (explainer last changed in `08161ff`, published 9 Dec 2026) | `assets/archive/v1/` (explainer.css/js, visjar-assistant.css/js, favicon, touch icon, OG images – byte copies from `88683ba`) | `v1/build_de.py` (EN page was hand-written; DE generated from it with `v1/orbit_de.html`), `v1/orbit*.py` |
+| v1 | `/what-is-visjar/v1/`, `/de/was-ist-visjar/v1/` | production `main` at `96aba63` (explainer last changed in `bd04222`, published 9 Dec 2026) | `assets/archive/v1/` (explainer.css/js, visjar-assistant.css/js, favicon, touch icon, OG images – byte copies from `96aba63`) | `v1/build_de.py` (EN page was hand-written; DE generated from it with `v1/orbit_de.html`), `v1/orbit*.py` |
 
 Changes to the v1 pages compared with production: archive notice (top), asset paths into
 `assets/archive/v1/`, `noindex`, canonical/og:url/hreflang/og:image pointing at the archived copies,

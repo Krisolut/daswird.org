@@ -3,7 +3,7 @@
     python tools/archive/v1/make_archive.py            # (re)write the archive
     python tools/archive/v1/make_archive.py --verify   # exit 1 if committed archive differs
 
-Baseline: production branch `main` at 88683ba (explainer content last changed in 08161ff,
+Baseline: production branch `main` at 96aba63 (explainer content last changed in bd04222,
 published 2026-12-09). Pages and every asset they use are read straight from that commit
 with `git show`, so the archive never picks up later edits to shared files. Assets are frozen
 into assets/archive/v1/; only paths, the robots/canonical/alternate tags and a small archive
@@ -12,7 +12,7 @@ still turns the v1 English page into the published German page byte for byte.
 """
 import os, subprocess, sys, tempfile
 
-COMMIT = "88683ba"
+COMMIT = "96aba63"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 ASSETS = {  # frozen copy: source path in COMMIT -> file name in assets/archive/v1/

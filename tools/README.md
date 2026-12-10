@@ -9,7 +9,7 @@ Run from anywhere; paths are resolved relative to this folder.
 | `build_explainer.py` | `explainer.template.html`, `explainer.versions.template.html`, `explainer.en.json`, `explainer.de.json` | `what-is-visjar/index.html`, `de/was-ist-visjar/index.html`, `what-is-visjar/versions/index.html`, `de/was-ist-visjar/versionen/index.html` |
 | `dw.py <out>` | – (hand-drawn glyphs) | ASCII art file (`dw.html`) |
 | `word.py` | – | wordmark helper |
-| `archive/v1/make_archive.py` | production commit `88683ba` (via `git show`) | `what-is-visjar/v1/`, `de/was-ist-visjar/v1/`, `assets/archive/v1/` |
+| `archive/v1/make_archive.py` | production commit `96aba63` (via `git show`) | `what-is-visjar/v1/`, `de/was-ist-visjar/v1/`, `assets/archive/v1/` |
 
 ## Explainer (website version 2)
 
