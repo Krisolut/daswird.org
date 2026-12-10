@@ -27,6 +27,7 @@ Options: `--browser chrome,firefox,webkit`, `--out <dir>`, `--parallel <n>` (def
 | `qa.mjs` | runner: server, preflight, execution, evaluation, `summary.json` / `summary.md` |
 | `runner.mjs` | browser driver (Chrome CDP, Firefox BiDi, WebKit via external Playwright) |
 | `geom.js`, `collide.js`, `scene.js`, `scenarios.js` | in-page measurement scripts (served only with `?qa`) |
+| `syntax.mjs` | syntax checks: executables with `node --check`; matrix templates only after expansion (no unresolved placeholder, no unused row parameter, compile-only) |
 | `selftest.mjs`, `selftest_archive.py`, `fixtures/results.json` | validation of the tools themselves |
 
 Results are written **outside** the repository (default: the system temp dir, or `--out`).

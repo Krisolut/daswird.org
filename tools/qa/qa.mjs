@@ -21,6 +21,7 @@ import { tmpdir, platform } from 'node:os';
 import { join, resolve, dirname, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { evaluateJob, evaluateGroup } from './evaluate.mjs';
+import { listJs, isTemplate, checkExecutables, checkMatrix } from './syntax.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '..', '..');
@@ -96,9 +97,17 @@ async function main() {
   };
   const py = 'python';
   const staticDefs = {
-    syntax: () => { const files = listFiles(join(REPO, 'tools'), /\.(mjs|js)$/); let bad = []; for (const f of files) { const p = spawnSync('node', ['--check', f], { encoding: 'utf8' }); if (p.status) bad.push(f); }
-      const pyf = listFiles(join(REPO, 'tools'), /\.py$/); for (const f of pyf) { const p = spawnSync(py, ['-I', '-m', 'py_compile', f], { encoding: 'utf8' }); if (p.status) bad.push(f); }
-      summary.checks.push({ id: 'syntax', kind: 'static', title: 'node --check / py_compile for all tools', status: bad.length ? 'failed' : 'passed', files: files.length + pyf.length, bad, durationSec: 0 }); L('static syntax: ' + (bad.length ? 'failed ' + bad : 'passed')); },
+    syntax: () => {
+      const s0 = now(), all = listJs(join(REPO, 'tools')), exe = all.filter(f => !isTemplate(f)), tpl = all.filter(isTemplate), bad = [];
+      for (const b of checkExecutables(exe)) bad.push(b.file + ': ' + b.error);
+      const used = new Set(MATRIX.suites.flatMap(s => s.rows.map(r => r.e || s.expr)));
+      for (const t of tpl) { const id = t.split(sep).pop().replace(/\.js$/, ''); if (!used.has(id)) bad.push(t + ': template used by no suite'); }
+      const tmplOf = (s, r) => exprText(r.e || s.expr);
+      bad.push(...checkMatrix(MATRIX.suites, s => expandSuite(s), tmplOf));
+      const pyf = listFiles(join(REPO, 'tools'), /\.py$/); for (const f of pyf) { const p = spawnSync(py, ['-I', '-m', 'py_compile', f], { encoding: 'utf8' }); if (p.status) bad.push(f + ': py_compile failed'); }
+      const rows = MATRIX.suites.reduce((a, s) => a + s.rows.length, 0);
+      summary.checks.push({ id: 'syntax', kind: 'static', title: 'node --check (executables), expanded matrix templates compiled, py_compile', status: bad.length ? 'failed' : 'passed', executables: exe.length, templates: tpl.length, expandedRows: rows, pythonFiles: pyf.length, bad, durationSec: +((now() - s0) / 1000).toFixed(1) });
+      L('static syntax: ' + (bad.length ? 'failed ' + bad.join(' | ') : `passed (${exe.length} scripts, ${tpl.length} templates / ${rows} expanded rows, ${pyf.length} python files)`)); },
     generator: () => exec('generator', 'generated pages match templates and texts', py, ['-I', '-X', 'utf8', 'tools/build_explainer.py', '--check']),
     site: () => exec('site', 'structure, links, assets, a11y facts, archive (check_site.py)', py, ['-I', '-X', 'utf8', 'tools/check_site.py']),
     archive: () => exec('archive', 'V1 archive intact vs baseline (line-ending independent)', py, ['-I', '-X', 'utf8', 'tools/archive/v1/make_archive.py', '--verify']),

@@ -9,7 +9,9 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { evaluateJob, evaluateGroup, EVALUATORS } from './evaluate.mjs';
-import { matrix, expandSuite } from './qa.mjs';
+import { matrix, expandSuite, exprText } from './qa.mjs';
+import { checkExpression, checkExecutables, checkMatrix, isTemplate } from './syntax.mjs';
+import { writeFileSync } from 'node:fs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const fx = JSON.parse(readFileSync(join(HERE, 'fixtures', 'results.json'), 'utf8'));
@@ -74,6 +76,23 @@ check('N browser-reported issue fails the job', evaluateJob('pages', { n: 'x', p
 check('N missing result is "aborted", not "passed"', evaluateJob('pages', { n: 'x', p: '/' }, undefined).status === 'aborted');
 check('N page script error fails the job', evaluateJob('pages', { n: 'x', p: '/' }, { result: { error: 'boom' }, issues: [] }).status === 'failed');
 check('N unknown evaluator is "aborted"', evaluateJob('nope', { n: 'x', p: '/' }, { result: {}, issues: [] }).status === 'aborted');
+
+// ---- syntax check: executables vs. templates ------------------------------------------------------------
+const tmplOf = (s, r) => exprText(r.e || s.expr);
+check('S1 all expanded matrix rows compile, no unresolved placeholder, no unused row parameter (real matrix)', checkMatrix(matrix.suites, s => expandSuite(s), tmplOf).length === 0);
+const flowTpl = join(HERE, 'matrix', 'exprs', 'flow.js');
+check('S2 a raw template is not valid JavaScript (why templates must not be checked with node --check)', checkExecutables([flowTpl]).length === 1 && isTemplate(flowTpl));
+check('S3 unresolved placeholder in an expanded expression detected', /unresolved placeholder/.test(checkExpression('(async()=>{const a={{X}};})()') || ''));
+check('S4 real syntax error in an expanded expression detected', /syntax error/.test(checkExpression('(async()=>{ const = ; })()') || ''));
+check('S5 valid expression accepted', checkExpression('(async()=>{ return 1 })()') === null);
+const fake = { id: 'fake', expr: 'geom', evaluator: 'geometry', rows: [{ n: 'a', p: '/', w: 1, h: 1, v: { path: 'direct' } }] };    // parameter "scenario" missing
+check('S6 row without a required parameter detected (expansion error)', checkMatrix([fake], s => expandSuite(s), tmplOf).some(e => /unresolved placeholder/.test(e)));
+const fake2 = { id: 'fake2', expr: 'geom', rows: [{ n: 'a', p: '/', w: 1, h: 1, v: { path: 'direct', scenario: 0, extra: 1 } }] };
+check('S7 row parameter unknown to the template detected', checkMatrix([fake2], s => expandSuite(s), tmplOf).some(e => /"extra" is not used/.test(e)));
+const tdir = mkdtempSync(join(tmpdir(), 'visjar-syntax-selftest-'));
+writeFileSync(join(tdir, 'good.mjs'), 'export const a = 1;\n'); writeFileSync(join(tdir, 'bad.mjs'), 'export const = ;\n');
+check('S8 executable with a syntax error detected, valid one accepted', checkExecutables([join(tdir, 'good.mjs')]).length === 0 && checkExecutables([join(tdir, 'bad.mjs')]).length === 1);
+rmSync(tdir, { recursive: true, force: true });
 
 // ---- runner exit codes and error handling (no browser started) ------------------------------------------
 const out = mkdtempSync(join(tmpdir(), 'visjar-qa-selftest-'));
