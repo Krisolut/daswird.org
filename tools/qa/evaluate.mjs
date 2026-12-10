@@ -32,7 +32,12 @@ const rules = {
     need(f, r.checked >= 50, 'too few label-visible frames checked (' + r.checked + ')');
     need(f, r.bad === 0, r.bad + ' frames violate the geometry invariant (max spread ' + r.maxSpread + ' px)');
     need(f, !('linksOk' in r) || r.linksOk !== false, 'module links at the approval gate wrong: drawn=' + JSON.stringify(r.links));
-    need(f, r.mode === 'done' || r.mode === 'await' || r.mode === 'running', 'unexpected final mode ' + r.mode);
+    // 'suspended' is a designed state of the figure engine (simulation paused while less than 20 % of it is
+    // on screen or the tab is hidden, see suspend()/resume() in explainer.figure.js). After rapid changes the
+    // run can legitimately end in it, depending on where the page was scrolled; the frame invariant above
+    // still has to hold. Accepted only for the rapid/interrupt paths, never for the direct/index entries.
+    const okModes = ['done', 'await', 'running'].concat(/^(rapid|rapidDirect|interrupt)$/.test(r.path) ? ['suspended'] : []);
+    need(f, okModes.includes(r.mode), 'unexpected final mode ' + r.mode + ' for path ' + r.path);
     need(f, r.snap !== undefined, 'no state snapshot');
     return f;
   },
