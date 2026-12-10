@@ -108,14 +108,14 @@ html:not(.js) .item .when { display: block; margin-top: 14px; }
 .scene::before { content: ""; position: absolute; inset: -6%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(124, 58, 237, .26) 0, rgba(124, 58, 237, .08) 42%, transparent 68%);
   opacity: .55; transition: opacity .9s var(--ease); }
-.tt.tomorrow .scene::before { opacity: 1; }
+.tt[data-stage="4"] .scene::before { opacity: 1; }   /* ambient light belongs to the active core (AP3) */
 .scene svg.frags { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .frag .ic { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s; }
 .frag text { font: 11px var(--mono); fill: var(--muted); text-anchor: middle; transition: fill .6s; }
-.frag .dot { fill: var(--pink); opacity: 0; transition: opacity .4s .6s; }
-.tt.tomorrow .frag .ic { stroke: var(--violet-t); }
-.tt.tomorrow .frag text { fill: var(--text); }
-.tt.tomorrow .frag .dot { opacity: 1; }
+.frag .dot { fill: var(--pink); opacity: 0; transition: opacity .25s; }
+.tt[data-stage="2"] .frag .ic, .tt[data-stage="3"] .frag .ic, .tt[data-stage="4"] .frag .ic { stroke: var(--violet-t); }   /* organized */
+.tt[data-stage="2"] .frag text, .tt[data-stage="3"] .frag text, .tt[data-stage="4"] .frag text { fill: var(--text); }
+.tt[data-stage="3"] .frag .dot, .tt[data-stage="4"] .frag .dot { opacity: 1; }   /* connection anchor */
 .scene .ln { stroke: var(--pink); stroke-width: 1.5; }
 .scene .core-live { position: absolute; left: 39%; top: 39%; width: 22%; height: 22%; transition: opacity .5s; }
 .scene .core-live > svg { width: 100% !important; height: 100% !important; }

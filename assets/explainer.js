@@ -41,7 +41,8 @@
     var scattered = [[-112, -110, -9], [104, -92, 8], [-124, 40, 6], [84, 112, -7], [-30, 132, 10], [130, 14, -11]];
     var lines = [], frags = ICONS.map(function (d, i) {
       var a = (-90 + i * 60) * Math.PI / 180, ring = [Math.cos(a) * 118, Math.sin(a) * 118];
-      var s = [ring[0] * .4, ring[1] * .4], e = [ring[0] * .8, ring[1] * .8];
+      // the connection grows from the information (outer end) towards the core, and retracts the same way
+      var s = [ring[0] * .8, ring[1] * .8], e = [ring[0] * .4, ring[1] * .4];
       var l = mk('line', { x1: s[0], y1: s[1], x2: e[0], y2: e[1], class: 'ln' }, svg);
       l._len = Math.hypot(e[0] - s[0], e[1] - s[1]); l.style.strokeDasharray = l._len; lines.push(l);
       var g = mk('g', { class: 'frag' }, svg);
@@ -51,20 +52,46 @@
       mk('circle', { cx: -ring[0] / u * 16, cy: -ring[1] / u * 16, r: 2.4, class: 'dot' }, g);
       g._s = scattered[i]; g._r = ring; return g;
     });
-    var scene = VA.mount(sm, { size: 80, initial: 'idle', glow: false, prefix: 'xs' });
+    var scene = VA.mount(sm, { size: 80, initial: 'offline', glow: false, prefix: 'xs' });
+
+    /* AP3 semantic sequence. Stage = what the system state means, not decoration:
+     *   1 scattered   – fragments loose, the core is not there (offline mark: grey, no animation)
+     *   2 organized   – fragments take their place around the core (context)
+     *   3 connected   – connections grow from each fragment to the core
+     *   4 active      – the core ignites once (startup event), ambient light comes up, then calm idle
+     * Tomorrow plays 1→4, Today plays 4→1 (deactivate, retract, scatter). Every step starts from the
+     * state actually reached, so rapid switching interrupts and reverses without jumps or mixed states. */
+    var stage = 1, timers = [];
+    function at(ms, fn) { if (reduce || !ms) fn(); else timers.push(setTimeout(fn, ms)); }
+    function mark(n) { stage = n; svg.dataset.stage = n; tt.dataset.stage = n; }
+    function organize(on, anim) {
+      frags.forEach(function (g, i) {
+        var to = on ? 'translate(' + g._r[0] + 'px,' + g._r[1] + 'px) rotate(0deg)' : 'translate(' + g._s[0] + 'px,' + g._s[1] + 'px) rotate(' + g._s[2] + 'deg)';
+        settle(g, { transform: to }, anim && { duration: 700, delay: (on ? i : 5 - i) * 45, easing: on ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.55,0,.75,.3)' });
+      });
+    }
+    function connect(on, anim) {
+      lines.forEach(function (l, i) {
+        settle(l, { strokeDashoffset: String(on ? 0 : l._len) }, anim && { duration: on ? 420 : 260, delay: on ? i * 60 : 0, easing: on ? 'cubic-bezier(.3,0,.2,1)' : 'ease-in' });
+      });
+    }
     function set(state, animate) {
-      var tom = state === 'tomorrow';
+      var tom = state === 'tomorrow', anim = animate && !reduce;
+      timers.forEach(clearTimeout); timers = [];
       tt.classList.toggle('tomorrow', tom);
       cap.textContent = tom ? I.scene.tomorrow : I.scene.today;
-      frags.forEach(function (g, i) {
-        var to = tom ? 'translate(' + g._r[0] + 'px,' + g._r[1] + 'px) rotate(0deg)' : 'translate(' + g._s[0] + 'px,' + g._s[1] + 'px) rotate(' + g._s[2] + 'deg)';
-        settle(g, { transform: to }, animate && { duration: 800, delay: i * 50, easing: 'cubic-bezier(.65,0,.35,1)' });
-      });
-      lines.forEach(function (l, i) {
-        settle(l, { strokeDashoffset: String(tom ? 0 : l._len) }, animate && { duration: 450, delay: tom ? 650 + i * 70 : 0, easing: 'ease-out' });
-      });
-      sm.style.opacity = tom ? 1 : .45;
-      scene.set(tom ? 'working' : 'idle');
+      if (tom) {
+        mark(2); organize(true, anim);                                         // 2 organize
+        at(anim ? 760 : 0, function () { mark(3); connect(true, anim); });   // 3 connect
+        at(anim ? 1380 : 0, function () {                                      // 4 activate
+          mark(4); scene.set('idle'); if (anim) scene.trigger('startup');
+        });
+      } else {
+        var from = stage;
+        scene.set('offline'); mark(Math.min(from, 3));                         // core off first
+        connect(false, anim);                                                  // retract
+        at(anim && from >= 3 ? 220 : 0, function () { mark(1); organize(false, anim); });  // scatter
+      }
     }
     set('today', false);
     var btns = document.querySelectorAll('.switch button');

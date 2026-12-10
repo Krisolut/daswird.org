@@ -31,6 +31,9 @@ Run from anywhere; paths are resolved relative to this folder.
 - `qa/collide.js` – label collision test for the simulation figure (browser). Open a page with `?qa`,
   load the script, run `await VDCollide.check()` (≈ 76 s: full run, approval, phase jumps, rapid and
   interrupted transitions; samples every 25 ms).
+- `qa/scene.js` – Today/Tomorrow sequence test (browser): `await VDScene.check()` (≈ 45 s) toggles at
+  30 ms – 2.6 s intervals and reports state conflicts, per-frame jumps vs. a clean baseline and the
+  settled end state.
 - Design lint (impeccable, `.impeccable/config.json`) excludes the archived v1 pages and assets on
   purpose: they are historical records and must keep their original look. The technical checks above
   still cover them.

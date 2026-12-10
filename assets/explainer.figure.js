@@ -158,6 +158,11 @@
       var id0 = n === 0 || n === 4, dec = n === 1, arch = n === 2 || n === 3, fn = n === 3, D = 900;
       var moving = group(n) !== lastGroup;
       var pre = 0;
+      // AP3 direction-aware order. Leaving identity: the logo's connections release first, then the
+      // parts separate (ease-out). Returning to identity: the parts converge first, the connections
+      // re-form only once nodes are in place, then the live mark takes over. No line ever points at
+      // a position its node has already left or not yet reached.
+      var leaving = moving && lastGroup === 0, joining = moving && group(n) === 0;
       if (moving && labelsOn) pre = 140;
       if (!id0 && liveOn) pre = Math.max(pre, 220);
       // 1 clear
@@ -165,33 +170,36 @@
       if (!id0) tw(live, { opacity: 0 }, 200);
       tw(imp, { opacity: 0 }, 120);
       gateBar.classList.remove('blink');
+      var gp = pre + (leaving ? 180 : 0);                     // geometry start
+      var EZ = leaving ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.65,0,.35,1)';
       // 2 move
       segs.forEach(function (s, i) {
         var o = arch ? OUT : dec ? 12 : 0;
-        tw(s, { transform: T(sideN[i][0] * o, sideN[i][1] * o), opacity: arch ? (fn ? .4 : .6) : 1 }, D, pre + i * 40);
+        tw(s, { transform: T(sideN[i][0] * o, sideN[i][1] * o), opacity: arch ? (fn ? .4 : .6) : 1 }, D, gp + i * 40, EZ);
       });
-      tw(dots, { opacity: (dec || arch) ? 0 : 1 }, 400, pre);
+      tw(dots, { opacity: (dec || arch) ? 0 : 1 }, 400, joining ? gp + D - 200 : pre);
       conn.concat(spokes, chev).forEach(function (l, i) {
         var base = conn.indexOf(l) > -1 ? .5 : spokes.indexOf(l) > -1 ? .75 : 1;
-        tw(l, { strokeDashoffset: (dec || arch) ? l._len : 0, opacity: (dec || arch) ? 0 : base }, dec ? 520 : D, pre + ((dec || arch) ? i * 30 : 300));
+        if (dec || arch) tw(l, { strokeDashoffset: l._len, opacity: 0 }, moving ? 360 : 200, pre + (moving ? i * 30 : 0), 'cubic-bezier(.4,0,1,1)');
+        else tw(l, { strokeDashoffset: 0, opacity: base }, 420, joining ? gp + D - 80 + i * 30 : 0, 'cubic-bezier(.3,0,.2,1)');
       });
       nodes.forEach(function (c, i) {
         var p = arch ? nArch[i] : N[i];
-        tw(c, { transform: T(p[0], p[1]), opacity: fn && i === 1 ? .4 : 1 }, D, pre + 100 + i * 60);
+        tw(c, { transform: T(p[0], p[1]), opacity: fn && i === 1 ? .4 : 1 }, joining ? D - 180 : D, gp + (joining ? 0 : 100 + i * 60), EZ);
       });
-      tw(core, { transform: T(0, 0, arch ? 1.3 : 1) }, D, pre);
-      rings.forEach(function (r) { tw(r, { opacity: arch ? 1 : dec ? .45 : 0 }, D, pre); });
-      links.forEach(function (l, i) { tw(l, { strokeDashoffset: fn && i !== 1 ? 0 : l._len }, fn ? 500 : 200, fn ? pre + (moving ? D : 0) + 200 + i * 180 : 0, 'cubic-bezier(.3,0,.2,1)'); });
-      tw(ext, { opacity: fn ? 1 : 0 }, fn ? 400 : 150, fn ? pre + (moving ? D : 0) + 500 : 0);
-      tw(req, { opacity: fn ? 1 : 0 }, fn ? 400 : 150, fn ? pre + (moving ? D : 0) + 350 : 0);
+      tw(core, { transform: T(0, 0, arch ? 1.3 : 1) }, D, gp, EZ);
+      rings.forEach(function (r) { tw(r, { opacity: arch ? 1 : dec ? .45 : 0 }, D, gp); });
+      links.forEach(function (l, i) { tw(l, { strokeDashoffset: fn && i !== 1 ? 0 : l._len }, fn ? 500 : 200, fn ? gp + (moving ? D : 0) + 200 + i * 180 : 0, 'cubic-bezier(.3,0,.2,1)'); });
+      tw(ext, { opacity: fn ? 1 : 0 }, fn ? 400 : 150, fn ? gp + (moving ? D : 0) + 500 : 0);
+      tw(req, { opacity: fn ? 1 : 0 }, fn ? 400 : 150, fn ? gp + (moving ? D : 0) + 350 : 0);
       // 3 reveal
-      var settle = pre + (moving ? D + 260 : 0);             // last segment delay (5×40) + margin
+      var settle = gp + (moving ? D + 260 : 0);              // last segment delay (5×40) + margin
       labels.forEach(function (t, i) {
         var on = arch && (t !== lbExt && t !== lbReq && t !== lbGate) || fn && (t === lbExt || t === lbReq);
         if (on) tw(t, { opacity: 1 }, 260, settle + (t === lbExt || t === lbReq ? 500 : 0) + i * 20);
         else if (!moving) tw(t, { opacity: 0 }, 120);
       });
-      if (id0) tw(live, { opacity: 1 }, 380, pre + (moving ? D : 0));
+      if (id0) tw(live, { opacity: 1 }, 380, joining ? gp + D + 340 : pre);   // after the lines have re-formed
       setLegend(arch, fn, false);
       labelsOn = arch; liveOn = id0; lastGroup = group(n);
     }
@@ -237,7 +245,8 @@
       if (s.phase != null) {
         if (opt.onPhase) opt.onPhase(s.phase);
         apply(s.phase);
-        if (s.phase === 4 && mark && st.branch === 'approve') mark.trigger('success');
+        // success plays once the live mark is visible again (it fades in after the lines re-form, AP3)
+        if (s.phase === 4 && mark && st.branch === 'approve') setTimeout(function () { if (!tok.aborted || st.mode === 'done') mark.trigger('success'); }, reduce ? 0 : 1250);
         return wait(900 + s.hold, tok);
       }
       if (s.move) {
