@@ -1,0 +1,103 @@
+"""Build the explainer pages (EN + DE) from shared templates and one text file per language.
+
+    python tools/build_explainer.py          # write the pages listed in TEMPLATES
+    python tools/build_explainer.py --check  # exit 1 if the committed pages differ from a fresh build
+
+Both languages share the same templates, so structure and design cannot drift apart.
+The script refuses to build if the two text files do not have exactly the same keys
+(recursively, including list lengths), if a key is unused or missing, or if a placeholder
+is left unfilled. Archived website versions are NOT built here (see tools/archive/).
+"""
+import json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+LANGS = ("en", "de")
+TEMPLATES = {  # template: {lang: (output path, asset root, home link)}
+    "explainer.template.html": {
+        "en": ("what-is-visjar/index.html", "../", "../"),
+        "de": ("de/was-ist-visjar/index.html", "../../", "../"),
+    },
+    "explainer.versions.template.html": {   # website version overview (archive index)
+        "en": ("what-is-visjar/versions/index.html", "../../", "../../"),
+        "de": ("de/was-ist-visjar/versionen/index.html", "../../../", "../../"),
+    },
+}
+PH = re.compile(r"\{\{(\w+)\}\}")
+
+
+def shape(v):
+    if isinstance(v, dict):
+        return {k: shape(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [shape(x) for x in v]
+    return "str"
+
+
+def diff(a, b, path="$"):
+    out = []
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b)):
+            if k not in a or k not in b:
+                out.append("%s.%s missing in %s" % (path, k, "en" if k not in a else "de"))
+            else:
+                out += diff(a[k], b[k], path + "." + k)
+    elif isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            out.append("%s list length en=%d de=%d" % (path, len(a), len(b)))
+        for i, (x, y) in enumerate(zip(a, b)):
+            out += diff(x, y, "%s[%d]" % (path, i))
+    elif a != b:
+        out.append("%s type differs" % path)
+    return out
+
+
+def build():
+    tpls = {n: open(os.path.join(HERE, n), encoding="utf-8").read() for n in TEMPLATES}
+    text = {l: json.load(open(os.path.join(HERE, "explainer.%s.json" % l), encoding="utf-8")) for l in LANGS}
+    problems = diff(shape(text["en"]), shape(text["de"]))
+    if problems:
+        sys.exit("EN/DE text files differ in structure:\n  " + "\n  ".join(problems))
+    used = set(PH.findall("".join(tpls.values()))) - {"root", "home", "js"}
+    unused = set(text["en"]) - used - {"js"}
+    missing = used - set(text["en"])
+    if missing or unused:
+        sys.exit("template/text mismatch - missing: %s unused: %s" % (sorted(missing), sorted(unused)))
+
+    out = {}
+    for name, pages in TEMPLATES.items():
+        for lang, (path, root, home) in pages.items():
+            t = dict(text[lang])
+            js = json.dumps(t.pop("js"), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+            vals = {k: v.replace("{{root}}", root) for k, v in t.items()}
+            vals.update(root=root, home=home, js=js)
+            html = PH.sub(lambda m: vals[m.group(1)], tpls[name])
+            left = PH.findall(html)
+            if left:
+                sys.exit("unfilled placeholders in %s: %s" % (path, left))
+            out[path] = html
+    return out
+
+
+def main():
+    pages = build()
+    check = "--check" in sys.argv
+    stale = []
+    for path, html in pages.items():
+        full = os.path.join(ROOT, path)
+        cur = open(full, encoding="utf-8").read().replace("\r\n", "\n") if os.path.exists(full) else None
+        if check:
+            if cur != html:
+                stale.append(path)
+            continue
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        open(full, "w", encoding="utf-8", newline="\n").write(html)
+        print("wrote", path, len(html))
+    if check:
+        if stale:
+            sys.exit("out of date: " + ", ".join(stale))
+        print("ok - %d generated pages match templates and text files" % len(pages))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,9 +1,12 @@
 import re, os
 import os as _os
+import sys
+# Website v1 (archived). Moved to tools/archive/v1/ in AP1; translation logic unchanged.
+# usage: build_de.py <english v1 source> <german output>   (make_archive.py passes both)
 HERE = _os.path.dirname(_os.path.abspath(__file__)) + "/"
-ROOT = _os.path.dirname(HERE.rstrip("/")) + "/"
 SP = HERE
-s = open(ROOT + "what-is-visjar/index.html", encoding="utf-8").read()
+SRC, OUT = sys.argv[1], sys.argv[2]
+s = open(SRC, encoding="utf-8").read()
 
 def rep(a, b, count=1):
     global s
@@ -142,6 +145,5 @@ T = [
 for t in T:
     rep(t[0], t[1], t[2] if len(t) > 2 else 1)
 
-os.makedirs(ROOT + "de/was-ist-visjar", exist_ok=True)
-open(ROOT + "de/was-ist-visjar/index.html", "w", encoding="utf-8", newline="\n").write(s)
+open(OUT, "w", encoding="utf-8", newline=chr(10)).write(s)
 print("ok", len(s))

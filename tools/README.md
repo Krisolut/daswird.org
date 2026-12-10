@@ -6,9 +6,22 @@ Run from anywhere; paths are resolved relative to this folder.
 | Script | Input | Output |
 |---|---|---|
 | `build_landing.py` | `dw.html`, `dw_narrow.html` (ASCII art) | `index.html`, `de/index.html` |
-| `build_de.py` | `what-is-visjar/index.html` (EN is the source) + `orbit_de.html` | `de/was-ist-visjar/index.html` |
+| `build_explainer.py` | `explainer.template.html`, `explainer.versions.template.html`, `explainer.en.json`, `explainer.de.json` | `what-is-visjar/index.html`, `de/was-ist-visjar/index.html`, `what-is-visjar/versions/index.html`, `de/was-ist-visjar/versionen/index.html` |
 | `dw.py <out>` | – (hand-drawn glyphs) | ASCII art file (`dw.html`) |
-| `orbit.py <out>`, `orbit_de.py <out>` | module badges from `E:/VISJAR/Design/Logo/modules/` (outside this repo) | `orbit.html`, `orbit_de.html` (committed, so the build works without the design folder) |
 | `word.py` | – | wordmark helper |
+| `archive/v1/make_archive.py` | production commit `88683ba` (via `git show`) | `what-is-visjar/v1/`, `de/was-ist-visjar/v1/`, `assets/archive/v1/` |
+
+## Explainer (website version 2)
+
+- One template per page type, one text file per language. Edit the JSON/template, never the generated HTML.
+- `python tools/build_explainer.py --check` fails if EN and DE differ in structure, if a key is missing
+  or unused, or if the committed pages are not what the sources produce.
+- Texts used by JavaScript (simulation log, labels, states) live under `"js"` in the JSON and are
+  embedded in the page as `<script type="application/json" id="i18n">`.
+
+## Archived website versions
+
+See `archive/README.md`. Archived pages use frozen copies of their assets in `assets/archive/<version>/`,
+so later changes to shared files cannot alter them.
 
 The GitHub Pages site serves this folder too; it contains no secrets.
