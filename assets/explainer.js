@@ -6,6 +6,7 @@
   var I = JSON.parse(document.getElementById('i18n').textContent);
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var VA = window.VisjarAssistant;
+  var sim = null;                                            // simulation controller, set in §05 (used by the index link, AP4)
   var NS = 'http://www.w3.org/2000/svg';
   function $(id) { return document.getElementById(id); }
   function mk(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -142,7 +143,7 @@
     Object.keys(labels).forEach(function (k) { labels[k].textContent = I.modules[k]; });
     pauseOffscreen(host);
 
-    var btns = Array.prototype.slice.call(ux.querySelectorAll('.ux-list button'));
+    var btns = Array.prototype.slice.call(ux.querySelectorAll('.ux-list > li > button'));
     var narrow = window.matchMedia('(max-width: 900px)');
     function place(btn) {                                   // panel beside the list (desktop) or under the item (mobile)
       if (narrow.matches) btn.parentNode.appendChild(panel); else ux.appendChild(panel);
@@ -160,8 +161,18 @@
       });
       $('uxTitle').textContent = btn.querySelector('b').textContent;
       $('uxMods').textContent = I.involved + ': ' + on.map(function (k) { return I.modules[k]; }).join(' · ');
+      $('uxCtx').textContent = I.ux[btns.indexOf(btn)];
+      var sc = btn.dataset.sc; uxSim.hidden = sc == null; uxSim.dataset.sc = sc || '';
       place(btn);
     }
+    var uxSim = $('uxSim');
+    // AP4: use cases with a worked example open it in the simulation (§05), starting at phase 3
+    uxSim.addEventListener('click', function () {
+      if (!sim || uxSim.dataset.sc === '') return;
+      sim.play(+uxSim.dataset.sc);
+      $('sim').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      sim.focus();
+    });
     btns.forEach(function (b) { b.addEventListener('click', function () { select(b, true); }); });
     var cur = function () { return btns.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0] || btns[0]; };
     (narrow.addEventListener ? narrow.addEventListener.bind(narrow, 'change') : narrow.addListener.bind(narrow))(function () { place(cur()); });
@@ -173,7 +184,17 @@
     var host = $('fig');
     if (!host || !window.VisjarFigure2) return;
     var log = $('log'), stateEl = $('state'), cap = $('figcap'), approve = $('approve'), reject = $('reject');
-    var chips = $('chips'), decision = $('decision'), declbl = $('declbl'), runBtn = $('run');
+    var chips = $('chips'), decision = $('decision'), declbl = $('declbl'), runBtn = $('run'), scn = $('scn');
+    var briefs = Array.prototype.slice.call(document.querySelectorAll('#briefs .brief'));
+    var scEls = I.sc.map(function (x, i) {                   // example scenarios (AP4): one flow at a time
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = (i + 1) + ' ' + x.name;
+      b.addEventListener('click', function () { started = true; fig.scenario(i); }); scn.appendChild(b); return b;
+    });
+    var started = false;
+    function showScenario(i) {
+      scEls.forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
+      briefs.forEach(function (b) { b.hidden = +b.dataset.sc !== i; });
+    }
     var M = I.modules;
     cap.textContent = I.phases[0];
     var chipEls = I.phases.map(function (p, i) {
@@ -191,6 +212,9 @@
     var fig = VisjarFigure2(host, {
       legendEl: $('legend'),
       log: I.log,
+      scLog: I.sc.map(function (x) { return x.log; }),
+      scenario: 1,
+      onScenario: showScenario,
       labels: { inner: [M.a, M.s, M.k], outer: [M.A, M.D, M.I, M.O, M.M, M.G], ext: I.ext, req: I.req, gate: I.gate },
       onPhase: function (n) { var k = n === 4 ? 0 : n; chipEls.forEach(function (c, i) { c.setAttribute('aria-pressed', String(i === k)); }); cap.textContent = I.phases[k]; },
       onLog: function (t, txt) {
@@ -204,15 +228,16 @@
       onReset: function () { log.innerHTML = ''; },
       onMode: mode
     });
-    mode('idle');
+    mode('idle'); showScenario(fig.current);
+    sim = { play: function (i) { started = true; fig.scenario(i); }, focus: function () { scEls[fig.current].focus({ preventScroll: true }); } };
     if (/[?&]qa\b/.test(location.search)) window.studyFig = fig;   // QA only: collision check (.concept/studies/collide.js)
-    runBtn.addEventListener('click', function () { fig.run(); });
+    runBtn.addEventListener('click', function () { started = true; fig.run(); });
     // the decision buttons disable themselves; keep keyboard focus inside the simulation (AP2)
     function decideKeepFocus(ok) { var had = document.activeElement === approve || document.activeElement === reject; fig.decide(ok); if (had) runBtn.focus(); }
     approve.addEventListener('click', function () { decideKeepFocus(true); });
     reject.addEventListener('click', function () { decideKeepFocus(false); });
     if (!reduce && 'IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fig.run(); } }, { threshold: .5 });
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); if (!started) fig.run(); } }, { threshold: .5 });
       io.observe(host);
     }
   })();

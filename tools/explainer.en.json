@@ -148,6 +148,9 @@
   "v_note": "Only major visual and conceptual revisions are archived, not every small update. Website version numbers are independent of VISJAR's own versions and development milestones. Archived versions are not indexed by search engines.",
   "sim_static_h": "Simulation, step by step (static view)",
   "sim_static_legend": "Labels",
+  "sc_label": "choose example",
+  "ux_sim_link": "Play this example as a simulation ↓",
+  "sim_static_sc_h": "Three examples",
   "js": {
     "scene": {
       "today": "today · scattered",
@@ -223,6 +226,82 @@
       "result": "result returned to you",
       "rejected": "rejected (simulated) · external step skipped",
       "localResult": "local result returned to you"
-    }
+    },
+    "ux": [
+      "Turn your own notes into flashcards and short quizzes.",
+      "See open tasks and the latest notes of a project in one place.",
+      "Gather sources, compare them and keep track of what came from where.",
+      "Find free slots and prepare changes – nothing is booked without you.",
+      "Run recurring routines on a schedule and see what happened.",
+      "Support for code, tests and builds, always within set permissions.",
+      "Compare claims with sources and point out what remains uncertain.",
+      "Keep client material, drafts and feedback together per project."
+    ],
+    "scTerms": {
+      "request": "your request",
+      "context": "context & knowledge",
+      "modules": "modules & tools",
+      "process": "processing",
+      "approval": "approval",
+      "result": "result"
+    },
+    "scStatus": "Example · simulated – planned behaviour, not available in VISJAR yet. The module mapping is illustrative.",
+    "sc": [
+      {
+        "name": "Summarize notes",
+        "brief": {
+          "request": "“Summarize my notes on the garden project.”",
+          "context": "Your notes on this device; nothing leaves it.",
+          "modules": "Assistant · Security · Knowledge · local model",
+          "process": "The core plans the steps, Security confirms local read access, Knowledge retrieves the notes, a local model writes the summary.",
+          "approval": "Not needed – read-only and local.",
+          "result": "A short summary with links to the original notes."
+        },
+        "log": {
+          "request": "request received · summarize notes",
+          "plan": "core · plan the task",
+          "security": "security · local read access permitted",
+          "knowledge": "knowledge · retrieve project notes (local)",
+          "model": "core · local model writes the summary",
+          "result": "summary returned to you · nothing left the device",
+          "function": "function · assistant, security and knowledge activated"
+        }
+      },
+      {
+        "name": "Current sources",
+        "brief": {
+          "request": "“What is new on this topic? Please use current sources.”",
+          "context": "Your earlier notes on the topic (local).",
+          "modules": "Assistant · Knowledge · external model (optional)",
+          "process": "The core checks local knowledge first. Current information needs an external model.",
+          "approval": "Required: data leaves the device and may cost money. You see what is sent and the estimated cost.",
+          "result": "Approved: answer with sources. Rejected: answer from local knowledge only."
+        },
+        "log": {}
+      },
+      {
+        "name": "Move appointment",
+        "brief": {
+          "request": "“Move my dentist appointment to next week.”",
+          "context": "Calendar entries and your usual free times.",
+          "modules": "Assistant · Knowledge · Automation (calendar tool)",
+          "process": "The core finds a free slot and prepares the change. Changing the calendar is a write action.",
+          "approval": "Required before anything is written.",
+          "result": "Approved: entry moved, you get a confirmation. Rejected: calendar unchanged, only a suggestion."
+        },
+        "log": {
+          "request": "request received · move appointment",
+          "plan": "core · plan the task",
+          "knowledge": "knowledge · calendar and usual free times (local)",
+          "prepare": "core · free slot found, change prepared",
+          "gate": "write action · approval required · flow paused",
+          "approved": "approved (simulated) · automation moves the entry",
+          "result": "confirmation returned to you",
+          "rejected": "rejected (simulated) · calendar unchanged",
+          "localResult": "suggestion returned · nothing was changed",
+          "function": "function · assistant, knowledge and automation activated"
+        }
+      }
+    ]
   }
 }

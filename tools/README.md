@@ -29,11 +29,18 @@ Run from anywhere; paths are resolved relative to this folder.
   runtime resources, inline handlers, `target=_blank` hygiene, `lang`, `alt`, button names, `noindex`
   on archive pages, plus `build_explainer.py --check` and `archive/v1/make_archive.py --verify`.
 - `qa/collide.js` – label collision test for the simulation figure (browser). Open a page with `?qa`,
-  load the script, run `await VDCollide.check()` (≈ 76 s: full run, approval, phase jumps, rapid and
-  interrupted transitions; samples every 25 ms).
+  load the script, run `await VDCollide.check()` (≈ 125 s: full run, approval, phase jumps, rapid and
+  interrupted transitions, AP4 scenario runs and switching; samples every 25 ms).
 - `qa/scene.js` – Today/Tomorrow sequence test (browser): `await VDScene.check()` (≈ 45 s) toggles at
   30 ms – 2.6 s intervals and reports state conflicts, per-frame jumps vs. a clean baseline and the
   settled end state.
+- `qa/scenarios.js` – AP4 example scenarios and use-case index (browser, `?qa`): `await VDScenarios.check()`
+  (≈ 80 s). Per scenario (notes · current sources approve/reject · appointment approve/reject): chooser
+  and brief state, decision panel, the correct gate blinking, channel visibility, log without duplicates,
+  monotonic timestamps, no foreign entries, expected first/last entry. Plus rapid scenario switching,
+  rapid index selection (aria-expanded, highlighted parts and lines, context text, sim link) and the
+  "play as simulation" link (scenario, scroll, focus). `collide.js` also covers scenario runs and
+  rapid scenario switching since AP4.
 - Design lint (impeccable, `.impeccable/config.json`) excludes the archived v1 pages and assets on
   purpose: they are historical records and must keep their original look. The technical checks above
   still cover them.

@@ -134,21 +134,21 @@ html:not(.js) .item .when { display: block; margin-top: 14px; }
 /* ---------- §03 use cases: interactive index ---------- */
 .ux { grid-column: 3 / span 10; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; margin-top: 56px; align-items: start; }
 .ux-list li + li { border-top: 1px solid var(--line); }
-.ux-list button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 3.2ch minmax(0, 1fr); gap: 16px; width: 100%; padding: 14px 12px 14px 0; position: relative; transition: background-color .15s; }
-.ux-list button::before { content: ""; position: absolute; left: -16px; top: 12px; bottom: 12px; width: 3px; background: var(--pink); transform: scaleY(0); transition: transform .2s var(--ease); }
-.ux-list button:hover { background: rgba(242, 238, 255, .04); }
-.ux-list button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
-.ux-list button[aria-expanded="true"]::before { transform: scaleY(1); }
+.ux-list > li > button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 3.2ch minmax(0, 1fr); gap: 16px; width: 100%; padding: 14px 12px 14px 0; position: relative; transition: background-color .15s; }
+.ux-list > li > button::before { content: ""; position: absolute; left: -16px; top: 12px; bottom: 12px; width: 3px; background: var(--pink); transform: scaleY(0); transition: transform .2s var(--ease); }
+.ux-list > li > button:hover { background: rgba(242, 238, 255, .04); }
+.ux-list > li > button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.ux-list > li > button[aria-expanded="true"]::before { transform: scaleY(1); }
 .ux-list .n { font: 13px/1.9 var(--mono); color: var(--muted); }
 .ux-list .tx b { display: block; font: 600 23px/1.25 var(--display); color: var(--text); letter-spacing: -.01em; transition: color .15s; }
 .ux-list .tx span { display: block; margin-top: 2px; }
-.ux-list button[aria-expanded="true"] .n { color: var(--pink-t); }
-.ux-list button[aria-expanded="true"] .tx b { color: var(--pink-t); }
+.ux-list > li > button[aria-expanded="true"] .n { color: var(--pink-t); }
+.ux-list > li > button[aria-expanded="true"] .tx b { color: var(--pink-t); }
 .ux-panel { position: sticky; top: 32px; }
 .ux-panel::before { content: ""; position: absolute; inset: -4% -4% 30% -4%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(124, 58, 237, .22) 0, rgba(124, 58, 237, .06) 45%, transparent 70%); }
 html:not(.js) .ux-panel { display: none; }
-html:not(.js) .ux-list button { cursor: default; }
+html:not(.js) .ux-list > li > button { cursor: default; }
 .ux-fig { position: relative; aspect-ratio: 28 / 19; }
 .ux-fig svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .ux-fig .seg { stroke: var(--idle); stroke-width: 5.5; stroke-linecap: round; transition: stroke .3s; }
@@ -161,6 +161,11 @@ html:not(.js) .ux-list button { cursor: default; }
 .ux-fig .lb.on { opacity: 1; transition-delay: .35s; }
 .ux-sel { margin: 18px 0 0; font: 13px/1.6 var(--mono); color: var(--muted); position: relative; }
 .ux-sel b { color: var(--text); font-weight: 400; margin-right: 10px; }
+.ux-ctx { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--text-2); position: relative; }
+.ux-sim { margin-top: 14px; position: relative; }
+.ux-more { display: block; margin-top: 8px; color: var(--text-2); }
+.ux-more i { display: block; margin-top: 2px; font: normal 12px/1.6 var(--mono); color: var(--muted); }
+.js .ux-list .ux-more { display: none; }
 .ux-note { margin: 8px 0 0; font: 12px/1.55 var(--mono); color: var(--violet-t); position: relative; }
 
 /* ---------- §04 principles: definitions, not cards ---------- */
@@ -194,7 +199,7 @@ html:not(.js) .win { display: none; }
 .state[data-mode="suspended"] { border-style: dashed; }
 .state[data-mode="await"] { background: var(--pink); color: var(--bg); border-color: var(--pink); }
 .state[data-mode="done"] { color: var(--text); border-color: var(--violet-t); }
-.win .inner { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); grid-template-rows: auto auto auto auto auto 1fr; row-gap: 18px; }
+.win .inner { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); grid-template-rows: auto auto auto auto auto 1fr auto; row-gap: 18px; }
 .win .figcol { grid-column: 1; grid-row: 1 / 7; padding: 12px 18px 18px; border-right: 1px solid var(--win-line); }
 .win .inner > :not(.figcol) { grid-column: 2; margin: 0 24px; }
 .win .inner > .log { grid-row: 1; margin-top: 22px; }
@@ -202,6 +207,23 @@ html:not(.js) .win { display: none; }
 .win .inner > .decision { grid-row: 3; }
 .win .inner > .chips { grid-row: 4; }
 .win .inner > .simnote { grid-row: 5; margin-bottom: 24px; }
+/* example scenarios (AP4): chooser above the window body, brief of the selected example under the figure */
+.scn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 18px; border-bottom: 1px solid var(--win-line); }
+.scn > span { font: 12px var(--mono); color: var(--muted); margin-right: 6px; }
+.win .inner > .briefs { grid-column: 1; grid-row: 7; margin: 0; padding: 16px 18px 20px; border-right: 1px solid var(--win-line); border-top: 1px solid var(--win-line); }
+.brief[hidden] { display: none; }
+.brief h3 { margin: 0 0 10px; font: 600 18px/1.3 var(--display); color: var(--text); letter-spacing: -.01em; }
+.brief h3 span { font: 13px var(--mono); color: var(--pink-t); margin-right: 4px; }
+.brief dl { display: grid; grid-template-columns: 15ch minmax(0, 1fr); gap: 5px 14px; margin: 0; }
+.brief dt { font: 12px/1.6 var(--mono); color: var(--muted); }
+.brief dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.sc-status { margin: 12px 0 0; font: 12px/1.55 var(--mono); color: var(--violet-t); }
+.sim-static > .sim-static-sc { grid-column: 1 / -1; margin-top: 16px; }
+/* inside .sim-static, which is hidden when JavaScript runs */
+.briefs.static { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.briefs.static .brief dl { grid-template-columns: 1fr; gap: 0 0; }
+.briefs.static .brief dd { margin-bottom: 8px; }
+.briefs.static .sc-status { grid-column: 1 / -1; margin: 0; }
 .log { font: 13px/1.7 var(--mono); color: var(--text-2); min-height: calc(10 * 1.7em); font-variant-numeric: tabular-nums; }
 .log li { display: grid; grid-template-columns: 7.5ch minmax(0, 1fr); column-gap: 1.5ch; }
 .log li .t { color: var(--muted); text-align: right; }
@@ -316,6 +338,10 @@ html:not(.js) .win { display: none; }
   .win .inner > .log:not(:empty) { min-height: calc(6 * 1.7em); }
   .log li:nth-last-child(n+7) { display: none; }             /* last six events on small screens */
   .win .inner > .simnote { margin-bottom: 0; }
+  .win .inner > .briefs { grid-column: 1; grid-row: auto; margin: 0 18px; padding: 0; border: 0; }
+  .brief dl { grid-template-columns: 1fr; gap: 0; }
+  .brief dd { margin-bottom: 6px; }
+  .briefs.static { grid-template-columns: 1fr; gap: 24px; }
   .day { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; }
   .day::before { display: none; }
   .map-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }

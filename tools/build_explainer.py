@@ -26,11 +26,34 @@ TEMPLATES = {  # template: {lang: (output path, asset root, home link)}
     },
 }
 PH = re.compile(r"\{\{(\w+)\}\}")
-COMPUTED = {"logo_svg", "sim_static_svg", "sim_legend", "sim_steps"}   # derived from the text files, see computed()
+COMPUTED = {"logo_svg", "sim_static_svg", "sim_legend", "sim_steps", "ux_items", "sc_briefs"}   # derived from the text files, see computed()
+# use-case index: module keys involved (illustrative, see concept 5.1) and the example scenario it links to (AP4)
+UX = [("a k M", None), ("a k A", 0), ("a k", 1), ("a A", 2), ("a A O", None), ("a D I s", None), ("a M k", None), ("a G k", None)]
+BRIEF = ["request", "context", "modules", "process", "approval", "result"]
 STEPS = ["identity", "deconstruction", "architecture", "function", "request", "plan", "knowledge", "model", "gate", "approved", "result"]
 
 
-def computed(js):
+def ux_items(t):
+    js, out = t["js"], []
+    for i, (mods, sc) in enumerate(UX):
+        names = " · ".join(js["modules"][k] for k in mods.split())
+        out.append('<li><button type="button" aria-expanded="false" aria-controls="uxPanel" data-m="%s"%s>'
+                   '<span class="n">%02d</span><span class="tx"><b>%s</b><span>%s</span>'
+                   '<span class="ux-more">%s <i>%s: %s</i></span></span></button></li>'
+                   % (mods, ' data-sc="%d"' % sc if sc is not None else "", i + 1, t["u%d_h" % (i + 1)], t["u%d_p" % (i + 1)],
+                      js["ux"][i], js["involved"], names))
+    return "\n          ".join(out)
+
+
+def sc_briefs(js):
+    out = []
+    for i, sc in enumerate(js["sc"]):
+        rows = "".join("<dt>%s</dt><dd>%s</dd>" % (js["scTerms"][k], sc["brief"][k]) for k in BRIEF)
+        out.append('<div class="brief" data-sc="%d"><h3><span>%d</span> %s</h3><dl>%s</dl></div>' % (i, i + 1, sc["name"], rows))
+    return "".join(out) + '<p class="sc-status">%s</p>' % js["scStatus"]
+
+
+def computed(js, t=None):
     m = js["modules"]
     L = {"inner": [m["a"], m["s"], m["k"]], "outer": [m[k] for k in "ADIOMG"], "ext": js["ext"], "req": js["req"], "gate": js["gate"]}
     return {
@@ -38,6 +61,8 @@ def computed(js):
         "sim_static_svg": SF.function_svg(L),
         "sim_legend": SF.legend(L),
         "sim_steps": "".join("<li>%s</li>" % js["log"][k] for k in STEPS),
+        "ux_items": ux_items(t) if t else "",
+        "sc_briefs": sc_briefs(js),
     }
 
 
@@ -74,7 +99,8 @@ def build():
     if problems:
         sys.exit("EN/DE text files differ in structure:\n  " + "\n  ".join(problems))
     used = set(PH.findall("".join(tpls.values()))) - {"root", "home", "js"} - COMPUTED
-    unused = set(text["en"]) - used - {"js"}
+    consumed = {"u%d_%s" % (i, x) for i in range(1, 9) for x in "hp"}     # read by ux_items()
+    unused = set(text["en"]) - used - {"js"} - consumed
     missing = used - set(text["en"])
     if missing or unused:
         sys.exit("template/text mismatch - missing: %s unused: %s" % (sorted(missing), sorted(unused)))
@@ -86,7 +112,7 @@ def build():
             js = json.dumps(t.pop("js"), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
             vals = {k: v.replace("{{root}}", root) for k, v in t.items()}
             vals.update(root=root, home=home, js=js)
-            vals.update(computed(text[lang]["js"]))
+            vals.update(computed(text[lang]["js"], text[lang]))
             html = PH.sub(lambda m: vals[m.group(1)], tpls[name])
             left = PH.findall(html)
             if left:

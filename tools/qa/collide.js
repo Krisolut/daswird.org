@@ -1,7 +1,8 @@
 /* QA tool · label collision check for the explainer simulation (VIS-D06, extended in AP2)
  * Load on a page opened with ?qa (exposes window.studyFig), then: await VDCollide.check()
  * AP2 adds rapid phase changes (40–300 ms apart) and interrupted runs (restart mid-run,
- * phase jump while awaiting approval).
+ * phase jump while awaiting approval). AP4 adds the three example scenarios with both decisions
+ * and rapid switching between scenarios (also from a paused approval).
  * Samples the figure every 25 ms through a complete scripted run (sequence → approval →
  * phase jumps in both directions) and reports every frame in which a visible label overlaps
  * another label, a node, the core, a visible line/segment, the external node, or the live
@@ -84,6 +85,17 @@ window.VDCollide = (function () {
     fig.decide(false);
     while (fig.state.mode !== 'done') await sleep(50);
     await sleep(1500);
+    // AP4: the three example scenarios (both decisions) and rapid switching between them
+    if (fig.scenario) {
+      var until = async function (m) { while (fig.state.mode !== m) await sleep(50); };
+      fig.scenario(0); await until('done'); await sleep(1500);
+      fig.scenario(2); await until('await'); await sleep(500); fig.decide(true); await until('done'); await sleep(1500);
+      fig.scenario(2); await until('await'); fig.decide(false); await until('done'); await sleep(1500);
+      var sw = [[0, 80], [2, 150], [1, 60], [0, 400], [2, 900], [1, 40], [0, 1200], [2, 30]];
+      for (var w = 0; w < sw.length; w++) { fig.scenario(sw[w][0]); await sleep(sw[w][1]); }
+      await until('await'); fig.phase(1); await sleep(300); fig.scenario(0); await sleep(500); fig.scenario(1);
+      await until('await'); fig.decide(true); await until('done'); await sleep(1500);
+    }
     stop = true;
     return { width: innerWidth, figWidth: Math.round(host.getBoundingClientRect().width), frames: frames, framesWithCollision: bad, seconds: +((performance.now() - t0) / 1000).toFixed(1), hits: hits };
   }

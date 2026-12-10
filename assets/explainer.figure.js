@@ -82,6 +82,13 @@
     el('rect', { x: EXT[0] - 6, y: EXT[1] - 6, width: 12, height: 12, class: 'extnode' }, ext);
     var gn = unit([EXT[1], -EXT[0]]);
     var gateBar = el('line', { x1: gate[0] - gn[0] * 5, y1: gate[1] - gn[1] * 5, x2: gate[0] + gn[0] * 5, y2: gate[1] + gn[1] * 5, class: 'gate' }, ext);
+    // AP4: internal tool path core → Automation (write actions, e.g. calendar), with its own approval gate
+    var Apos = segArch[0], Au = unit(Apos), Ar = Math.hypot(Apos[0], Apos[1]);
+    function onA(r) { return [Au[0] * r, Au[1] * r]; }
+    var tool = el('g', { class: 'tool' }, lL); tool.style.opacity = 0;
+    line(tool, onA(11), onA(51), 'link'); line(tool, onA(61), onA(Ar - 7), 'link');
+    var tg = onA(56), tgn = [-Au[1], Au[0]];
+    var gateBar2 = el('line', { x1: tg[0] - tgn[0] * 5, y1: tg[1] - tgn[1] * 5, x2: tg[0] + tgn[0] * 5, y2: tg[1] + tgn[1] * 5, class: 'gate' }, tool);
     var req = el('g', { class: 'req' }, lL); req.style.opacity = 0;
     line(req, lerp(REQ, nArch[0], .08), lerp(nArch[0], REQ, 7 / len(REQ, nArch[0])), 'dash');
 
@@ -116,7 +123,9 @@
     var lbExt = label(L.ext, 'E', [EXT[0] + 9, EXT[1] + 2], 'start', 0, -3);
     var lbReq = label(L.req, 'R', [REQ[0] - 2, REQ[1] - 9], 'start', 0);
     var lbGate = label(L.gate, '!', [EXT[0] + 9, EXT[1] + 11], 'start', 0, 6);   // beside the integration, clear of the segments
-    lbExt.classList.add('opt'); lbReq.classList.add('opt'); lbGate.classList.add('warn');
+    var lbGate2 = label(L.gate, '!', [tg[0] - 8, tg[1] + 3], 'end', 0, 0);           // beside the tool-path gate
+    lbExt.classList.add('opt'); lbReq.classList.add('opt'); lbGate.classList.add('warn'); lbGate2.classList.add('warn');
+    var GATES = [lbGate, lbGate2];
     // compact-mode legend: only the entries whose labels are visible in the current phase (AP2)
     var legEls = [];
     if (opt.legendEl) {
@@ -127,9 +136,9 @@
         opt.legendEl.appendChild(li); legEls.push(li);
       });
     }
-    function setLegend(arch, fn, gate) {
+    function setLegend(arch, rq, ex, gate) {
       if (!opt.legendEl) return;
-      legEls.forEach(function (li, i) { li.hidden = !(i < 9 ? arch : i < 11 ? fn : gate); });
+      legEls.forEach(function (li, i) { li.hidden = !(i < 9 ? arch : i === 9 ? rq : i === 10 ? ex : gate); });
       opt.legendEl.hidden = !arch;
     }
 
@@ -152,10 +161,11 @@
     /* Choreography per phase change (VIS-D06): 1 clear – labels out (and live mark out) before
      * anything moves; 2 move – geometry; 3 reveal – labels only once every element has reached
      * its final position. Labels never coexist with moving geometry. */
-    var lastGroup = 0, labelsOn = false, liveOn = true;
+    var lastGroup = 0, labelsOn = false, liveOn = true, geomDone = 0;
     function group(n) { return n === 0 || n === 4 ? 0 : n === 1 ? 1 : 2; }
     function apply(n) {
-      var id0 = n === 0 || n === 4, dec = n === 1, arch = n === 2 || n === 3, fn = n === 3, D = 900;
+      var id0 = n === 0 || n === 4, dec = n === 1, arch = n === 2 || n === 3, fn = n === 3, D = 900, sc = SC[cur];
+      function act(i) { return sc.nodes.indexOf(i) > -1; }
       var moving = group(n) !== lastGroup;
       var pre = 0;
       // AP3 direction-aware order. Leaving identity: the logo's connections release first, then the
@@ -169,13 +179,13 @@
       if (moving) labels.forEach(function (t) { tw(t, { opacity: 0 }, 120); });
       if (!id0) tw(live, { opacity: 0 }, 200);
       tw(imp, { opacity: 0 }, 120);
-      gateBar.classList.remove('blink');
+      gateBar.classList.remove('blink'); gateBar2.classList.remove('blink');
       var gp = pre + (leaving ? 180 : 0);                     // geometry start
       var EZ = leaving ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.65,0,.35,1)';
       // 2 move
       segs.forEach(function (s, i) {
         var o = arch ? OUT : dec ? 12 : 0;
-        tw(s, { transform: T(sideN[i][0] * o, sideN[i][1] * o), opacity: arch ? (fn ? .4 : .6) : 1 }, D, gp + i * 40, EZ);
+        tw(s, { transform: T(sideN[i][0] * o, sideN[i][1] * o), opacity: arch ? (fn ? (sc.tool && i === 0 ? 1 : .4) : .6) : 1 }, D, gp + i * 40, EZ);
       });
       tw(dots, { opacity: (dec || arch) ? 0 : 1 }, 400, joining ? gp + D - 200 : pre);
       conn.concat(spokes, chev).forEach(function (l, i) {
@@ -185,53 +195,66 @@
       });
       nodes.forEach(function (c, i) {
         var p = arch ? nArch[i] : N[i];
-        tw(c, { transform: T(p[0], p[1]), opacity: fn && i === 1 ? .4 : 1 }, joining ? D - 180 : D, gp + (joining ? 0 : 100 + i * 60), EZ);
+        tw(c, { transform: T(p[0], p[1]), opacity: fn && !act(i) ? .4 : 1 }, joining ? D - 180 : D, gp + (joining ? 0 : 100 + i * 60), EZ);
       });
       tw(core, { transform: T(0, 0, arch ? 1.3 : 1) }, D, gp, EZ);
       rings.forEach(function (r) { tw(r, { opacity: arch ? 1 : dec ? .45 : 0 }, D, gp); });
-      links.forEach(function (l, i) { tw(l, { strokeDashoffset: fn && i !== 1 ? 0 : l._len }, fn ? 500 : 200, fn ? gp + (moving ? D : 0) + 200 + i * 180 : 0, 'cubic-bezier(.3,0,.2,1)'); });
-      tw(ext, { opacity: fn ? 1 : 0 }, fn ? 400 : 150, fn ? gp + (moving ? D : 0) + 500 : 0);
+      links.forEach(function (l, i) { tw(l, { strokeDashoffset: fn && act(i) ? 0 : l._len }, fn ? 500 : 200, fn ? gp + (moving ? D : 0) + 200 + i * 180 : 0, 'cubic-bezier(.3,0,.2,1)'); });
+      tw(ext, { opacity: fn && sc.ext ? 1 : 0 }, fn && sc.ext ? 400 : 150, fn && sc.ext ? gp + (moving ? D : 0) + 500 : 0);
+      tw(tool, { opacity: fn && sc.tool ? 1 : 0 }, fn && sc.tool ? 400 : 150, fn && sc.tool ? gp + (moving ? D : 0) + 500 : 0);
       tw(req, { opacity: fn ? 1 : 0 }, fn ? 400 : 150, fn ? gp + (moving ? D : 0) + 350 : 0);
       // 3 reveal
       var settle = gp + (moving ? D + 260 : 0);              // last segment delay (5×40) + margin
+      // AP4: a change within the same group can arrive while the previous move is still running
+      // (rapid scenario switching). Labels then wait for that move, not just for this call.
+      var now = performance.now();
+      if (moving) geomDone = now + settle; else if (now < geomDone) settle = Math.max(settle, geomDone - now);
       labels.forEach(function (t, i) {
-        var on = arch && (t !== lbExt && t !== lbReq && t !== lbGate) || fn && (t === lbExt || t === lbReq);
+        var on = arch && (t !== lbExt && t !== lbReq && GATES.indexOf(t) < 0) || fn && (t === lbReq || t === lbExt && sc.ext);
         if (on) tw(t, { opacity: 1 }, 260, settle + (t === lbExt || t === lbReq ? 500 : 0) + i * 20);
         else if (!moving) tw(t, { opacity: 0 }, 120);
       });
       if (id0) tw(live, { opacity: 1 }, 380, joining ? gp + D + 340 : pre);   // after the lines have re-formed
-      setLegend(arch, fn, false);
+      setLegend(arch, fn, fn && sc.ext, false);
       labelsOn = arch; liveOn = id0; lastGroup = group(n);
     }
 
-    /* ---------- step list (one flat timeline) ---------- */
-    var T_ = opt.log || {};                                   // log texts per language (from the page)
-    var P = { req: REQ, a: nArch[0], k: nArch[2], core: [0, 0], gate: lerp([0, 0], EXT, .5), ext: EXT };
-    var STEPS = [
-      { phase: 0, hold: 1800, log: T_.identity },
-      { phase: 1, hold: 1800, log: T_.deconstruction },
-      { phase: 2, hold: 2200, log: T_.architecture },
-      { phase: 3, hold: 1100, log: T_.function },
-      { move: ['req', 'a'], dur: 600, log: T_.request },
-      { move: ['a', 'core'], dur: 420 },
-      { flash: 'core', log: T_.plan },
-      { move: ['core', 'k'], dur: 460, log: T_.knowledge },
-      { flash: 'k' },
-      { move: ['k', 'core'], dur: 420 },
-      { move: ['core', 'gate'], dur: 520, log: T_.model },
-      { gate: true, log: T_.gate },
-      { phase: 4, hold: 0, log: T_.identity }
-    ];
-    var BRANCH = {
-      approve: [{ move: ['gate', 'ext'], dur: 420, log: T_.approved }, { flash: 'ext' },
-        { move: ['ext', 'core'], dur: 560 }, { move: ['core', 'a'], dur: 420, log: T_.result }],
-      reject: [{ move: ['gate', 'core'], dur: 420, log: T_.rejected },
-        { move: ['core', 'a'], dur: 420, log: T_.localResult }]
-    };
+    /* ---------- step lists: one flat timeline per example scenario (AP4) ---------- */
+    var T_ = opt.log || {};                                   // shared log texts (scenario 1 "current sources")
+    var SL = opt.scLog || [];                                 // per-scenario log texts, fall back to T_
+    var P = { req: REQ, a: nArch[0], s: nArch[1], k: nArch[2], core: [0, 0], gate: lerp([0, 0], EXT, .5), ext: EXT, tgate: tg, A: onA(Ar) };
+    var PRE = [
+      { phase: 0, hold: 1800, log: 'identity' },
+      { phase: 1, hold: 1800, log: 'deconstruction' },
+      { phase: 2, hold: 2200, log: 'architecture' },
+      { phase: 3, hold: 1100, log: 'function' }];
+    var FN3 = { phase: 3, hold: 600, log: 'function' };       // a selected scenario starts at phase 3 (concept §8)
+    var END = { phase: 4, hold: 0, log: 'identity' };
+    var IN = [{ move: ['req', 'a'], dur: 600, log: 'request' }, { move: ['a', 'core'], dur: 420 }, { flash: 'core', log: 'plan' }];
+    var SC = [
+      { nodes: [0, 1, 2], ext: false, tool: false,                                       // 0 summarize notes – local, no approval
+        steps: IN.concat([{ move: ['core', 's'], dur: 420, log: 'security' }, { flash: 's' }, { move: ['s', 'core'], dur: 420 },
+          { move: ['core', 'k'], dur: 460, log: 'knowledge' }, { flash: 'k' }, { move: ['k', 'core'], dur: 420 },
+          { flash: 'core', log: 'model' }, { move: ['core', 'a'], dur: 420, log: 'result' }]) },
+      { nodes: [0, 2], ext: true, tool: false,                                           // 1 current sources – external, approval + cost
+        steps: IN.concat([{ move: ['core', 'k'], dur: 460, log: 'knowledge' }, { flash: 'k' }, { move: ['k', 'core'], dur: 420 },
+          { move: ['core', 'gate'], dur: 520, log: 'model' }, { gate: true, log: 'gate' }]),
+        approve: [{ move: ['gate', 'ext'], dur: 420, log: 'approved' }, { flash: 'ext' },
+          { move: ['ext', 'core'], dur: 560 }, { move: ['core', 'a'], dur: 420, log: 'result' }],
+        reject: [{ move: ['gate', 'core'], dur: 420, log: 'rejected' }, { move: ['core', 'a'], dur: 420, log: 'localResult' }] },
+      { nodes: [0, 2], ext: false, tool: true,                                           // 2 move appointment – write action needs approval
+        steps: IN.concat([{ move: ['core', 'k'], dur: 460, log: 'knowledge' }, { flash: 'k' }, { move: ['k', 'core'], dur: 420 },
+          { flash: 'core', log: 'prepare' }, { move: ['core', 'tgate'], dur: 480 }, { gate: true, log: 'gate' }]),
+        approve: [{ move: ['tgate', 'A'], dur: 360, log: 'approved' }, { flash: 'A' },
+          { move: ['A', 'core'], dur: 560 }, { move: ['core', 'a'], dur: 420, log: 'result' }],
+        reject: [{ move: ['tgate', 'core'], dur: 420, log: 'rejected' }, { move: ['core', 'a'], dur: 420, log: 'localResult' }] }];
+    var cur = opt.scenario != null ? opt.scenario : 1;
+    function text(k) { return k && ((SL[cur] && SL[cur][k]) || T_[k]); }
     function dur(s) { return s.hold != null ? (s.phase != null ? 900 : 0) + s.hold : s.dur || (s.flash ? 600 : 0); }
 
     function q(list, pre) { return list.map(function (s, i) { return { s: s, key: pre + i }; }); }
-    var st = { mode: 'idle', pos: 0, queue: q(STEPS, 's'), branch: null, logged: {}, sim: 0 }, token = { aborted: true };
+    function list(full) { return q((full ? PRE : [FN3]).concat(SC[cur].steps, [END]), 's' + cur + (full ? 'f' : 'p')); }
+    var st = { mode: 'idle', pos: 0, queue: list(true), branch: null, logged: {}, sim: 0 }, token = { aborted: true };
     function emit(key, txt) {
       if (!txt || st.logged[key]) return;                   // never log the same step twice in one run
       st.logged[key] = true;
@@ -241,12 +264,12 @@
     function wait(ms, tok) { return new Promise(function (res, rej) { setTimeout(function () { tok.aborted ? rej('abort') : res(); }, reduce ? 0 : ms); }); }
 
     function exec(s, key, tok) {
-      emit(key, s.log);
+      emit(key, text(s.log));
       if (s.phase != null) {
         if (opt.onPhase) opt.onPhase(s.phase);
         apply(s.phase);
         // success plays once the live mark is visible again (it fades in after the lines re-form, AP3)
-        if (s.phase === 4 && mark && st.branch === 'approve') setTimeout(function () { if (!tok.aborted || st.mode === 'done') mark.trigger('success'); }, reduce ? 0 : 1250);
+        if (s.phase === 4 && mark && st.branch !== 'reject') setTimeout(function () { if (!tok.aborted || st.mode === 'done') mark.trigger('success'); }, reduce ? 0 : 1250);
         return wait(900 + s.hold, tok);
       }
       if (s.move) {
@@ -256,12 +279,13 @@
         return tw(imp, { transform: T(to[0], to[1]) }, s.dur, 0, 'cubic-bezier(.45,0,.55,1)').then(function () { if (tok.aborted) throw 'abort'; });
       }
       if (s.flash) {
-        var p = P[s.flash]; flash.style.transform = T(p[0], p[1], s.flash === 'ext' ? .8 : 1);
+        var p = P[s.flash]; flash.style.transform = T(p[0], p[1], s.flash === 'ext' || s.flash === 'A' ? .8 : 1);
         return tw(flash, { opacity: .95 }, 180).then(function () { return tw(flash, { opacity: 0 }, 420); }).then(function () { if (tok.aborted) throw 'abort'; });
       }
       if (s.gate) {
-        gateBar.classList.add('blink'); tw(lbGate, { opacity: 1 }, 200);
-        setLegend(true, true, true);
+        var sc = SC[cur];
+        (sc.tool ? gateBar2 : gateBar).classList.add('blink'); tw(sc.tool ? lbGate2 : lbGate, { opacity: 1 }, 200);
+        setLegend(true, true, sc.ext, true);
         setMode('await');
         return new Promise(function () {});                  // continued by decide()
       }
@@ -282,7 +306,7 @@
         }, function () {});
       })();
     }
-    function reset() { st.pos = 0; st.queue = q(STEPS, 's'); st.branch = null; st.logged = {}; st.sim = 0; imp._placed = false; if (opt.onReset) opt.onReset(); }
+    function reset(full) { st.pos = 0; st.queue = list(full !== false); st.branch = null; st.logged = {}; st.sim = 0; imp._placed = false; if (opt.onReset) opt.onReset(); }
 
     // suspend / resume (off-screen, hidden tab) – keeps step, never re-logs
     var onScreen = true, suspended = false;
@@ -296,14 +320,21 @@
 
     apply(0);
     return {
-      run: function () { suspended = false; reset(); runFrom(); },
+      run: function () { suspended = false; reset(true); runFrom(); },
+      scenario: function (i) {                                // replaces any running flow, starts at phase 3
+        token.aborted = true; suspended = false; cur = i;
+        if (opt.onScenario) opt.onScenario(i);
+        reset(false); runFrom();
+      },
+      get current() { return cur; },
       decide: function (yes) {
         if (st.mode !== 'await') return;
-        gateBar.classList.remove('blink'); tw(lbGate, { opacity: 0 }, 200);
-        setLegend(true, true, false);
+        gateBar.classList.remove('blink'); gateBar2.classList.remove('blink');
+        GATES.forEach(function (t) { tw(t, { opacity: 0 }, 200); });
+        setLegend(true, true, SC[cur].ext, false);
         st.branch = yes ? 'approve' : 'reject';
         var last = st.queue[st.queue.length - 1];
-        st.queue = st.queue.slice(0, st.pos + 1).concat(q(BRANCH[st.branch], st.branch[0]), [last]);
+        st.queue = st.queue.slice(0, st.pos + 1).concat(q(SC[cur][st.branch], st.branch[0] + cur), [last]);
         st.pos++;                                             // gate step done
         runFrom();
       },

@@ -148,6 +148,9 @@
   "v_note": "Archiviert werden nur größere gestalterische und inhaltliche Überarbeitungen, nicht jede kleine Änderung. Die Nummern der Website-Versionen sind unabhängig von den Versionen und Entwicklungsschritten von VISJAR selbst. Archivierte Versionen werden von Suchmaschinen nicht indexiert.",
   "sim_static_h": "Simulation, Schritt für Schritt (statische Ansicht)",
   "sim_static_legend": "Beschriftungen",
+  "sc_label": "Beispiel wählen",
+  "ux_sim_link": "Dieses Beispiel als Simulation abspielen ↓",
+  "sim_static_sc_h": "Drei Beispiele",
   "js": {
     "scene": {
       "today": "heute · verstreut",
@@ -223,6 +226,82 @@
       "result": "Ergebnis an dich zurückgegeben",
       "rejected": "abgelehnt (simuliert) · externer Schritt übersprungen",
       "localResult": "lokales Ergebnis an dich zurückgegeben"
-    }
+    },
+    "ux": [
+      "Aus eigenen Notizen Lernkarten und kurze Quizze machen.",
+      "Offene Aufgaben und die neuesten Notizen eines Projekts an einem Ort sehen.",
+      "Quellen sammeln, vergleichen und festhalten, was woher stammt.",
+      "Freie Zeiten finden und Änderungen vorbereiten – gebucht wird nichts ohne dich.",
+      "Wiederkehrende Abläufe nach Plan ausführen und nachvollziehen, was passiert ist.",
+      "Unterstützung bei Code, Tests und Builds, immer innerhalb festgelegter Rechte.",
+      "Behauptungen mit Quellen abgleichen und zeigen, was unsicher bleibt.",
+      "Kundenmaterial, Entwürfe und Feedback pro Projekt zusammenhalten."
+    ],
+    "scTerms": {
+      "request": "deine Anfrage",
+      "context": "Kontext & Wissen",
+      "modules": "Module & Werkzeuge",
+      "process": "Verarbeitung",
+      "approval": "Freigabe",
+      "result": "Ergebnis"
+    },
+    "scStatus": "Beispiel · simuliert – geplantes Verhalten, in VISJAR noch nicht verfügbar. Die Zuordnung zu Modulen ist illustrativ.",
+    "sc": [
+      {
+        "name": "Notizen zusammenfassen",
+        "brief": {
+          "request": "„Fass meine Notizen zum Gartenprojekt zusammen.“",
+          "context": "Deine Notizen auf diesem Gerät; nichts verlässt es.",
+          "modules": "Assistent · Sicherheit · Wissen · lokales Modell",
+          "process": "Der Kern plant die Schritte, Sicherheit bestätigt den lokalen Lesezugriff, Wissen holt die Notizen, ein lokales Modell schreibt die Zusammenfassung.",
+          "approval": "Nicht nötig – nur lesend und lokal.",
+          "result": "Eine kurze Zusammenfassung mit Verweisen auf die Originalnotizen."
+        },
+        "log": {
+          "request": "Anfrage empfangen · Notizen zusammenfassen",
+          "plan": "Kern · Aufgabe planen",
+          "security": "Sicherheit · lokaler Lesezugriff erlaubt",
+          "knowledge": "Wissen · Projektnotizen abrufen (lokal)",
+          "model": "Kern · lokales Modell schreibt die Zusammenfassung",
+          "result": "Zusammenfassung an dich · nichts hat das Gerät verlassen",
+          "function": "Funktion · Assistent, Sicherheit und Wissen aktiviert"
+        }
+      },
+      {
+        "name": "Aktuelle Quellen",
+        "brief": {
+          "request": "„Was gibt es Neues zu diesem Thema? Bitte mit aktuellen Quellen.“",
+          "context": "Deine bisherigen Notizen zum Thema (lokal).",
+          "modules": "Assistent · Wissen · externes Modell (optional)",
+          "process": "Der Kern prüft zuerst das lokale Wissen. Für aktuelle Informationen braucht es ein externes Modell.",
+          "approval": "Nötig: Daten verlassen das Gerät und es können Kosten entstehen. Du siehst, was gesendet wird, und die geschätzten Kosten.",
+          "result": "Freigegeben: Antwort mit Quellen. Abgelehnt: Antwort nur aus lokalem Wissen."
+        },
+        "log": {}
+      },
+      {
+        "name": "Termin verschieben",
+        "brief": {
+          "request": "„Verschieb meinen Zahnarzttermin auf nächste Woche.“",
+          "context": "Kalendereinträge und deine üblichen freien Zeiten.",
+          "modules": "Assistent · Wissen · Automation (Kalender-Werkzeug)",
+          "process": "Der Kern findet einen freien Termin und bereitet die Änderung vor. Den Kalender zu ändern ist eine Schreibaktion.",
+          "approval": "Nötig, bevor etwas geschrieben wird.",
+          "result": "Freigegeben: Eintrag verschoben, du bekommst eine Bestätigung. Abgelehnt: Kalender unverändert, nur ein Vorschlag."
+        },
+        "log": {
+          "request": "Anfrage empfangen · Termin verschieben",
+          "plan": "Kern · Aufgabe planen",
+          "knowledge": "Wissen · Kalender und übliche freie Zeiten (lokal)",
+          "prepare": "Kern · freier Termin gefunden, Änderung vorbereitet",
+          "gate": "Schreibaktion · Freigabe nötig · Ablauf angehalten",
+          "approved": "freigegeben (simuliert) · Automation verschiebt den Eintrag",
+          "result": "Bestätigung an dich",
+          "rejected": "abgelehnt (simuliert) · Kalender unverändert",
+          "localResult": "Vorschlag an dich · nichts wurde geändert",
+          "function": "Funktion · Assistent, Wissen und Automation aktiviert"
+        }
+      }
+    ]
   }
 }
