@@ -114,8 +114,8 @@ check('R4 missing required browser = gate not met, exit 2, check "not-run" (neve
 const delEnv = { VDQA_PLAYWRIGHT: '' };
 p = qa(['--profile', 'targeted', '--suite', 'geometry', '--browser', 'webkit'], delEnv);
 check('R5 missing WebKit = gate not met, exit 2', p.status === 2 && /not-run/.test(p.stdout), 'exit ' + p.status);
-p = qa(['--profile', 'regression', '--suite', 'geometry', '--browser', 'webkit', '--dry-run']);
-check('R6 --dry-run lists the selection and exits 0 without running', p.status === 0 && /"jobs"/.test(p.stdout));
+p = qa(['--profile', 'targeted', '--suite', 'geometry', '--browser', 'webkit', '--dry-run']);
+check('R6 --dry-run lists the selection (suite geometry, WebKit) and exits 0 without running', p.status === 0 && /"suite": "geometry"/.test(p.stdout) && /"browser": "webkit"/.test(p.stdout));
 p = qa(['--profile', 'release', '--dry-run']);
 const sel = p.status === 0 ? JSON.parse(p.stdout) : { runs: [], static: [] };
 check('R7 release profile selects boundary, archive, selftest, generator and site static checks', ['boundary', 'archive', 'selftest', 'generator', 'site'].every(s => sel.static.includes(s)));
